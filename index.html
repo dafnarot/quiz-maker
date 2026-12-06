@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>אפליקציה ליצירת חידונים בכל נושא לימודי</title>
-<meta name="description" content="אפליקציה ליצירת חידונים בכל נושא לימודי: כותבים שאלות לבד או בעזרת AI, ושולחים לתלמידים בקישור אחד.">
+<title>חידון בקליק · מהרעיון לחידון בכמה קליקים</title>
+<meta name="description" content="חידון בקליק: יוצרים, משתפים ומשחקים בכל נושא לימודי. בעצמכם או בעזרת AI, ללא הרשמה.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -45,22 +45,25 @@ main{position:relative;z-index:1}
 .hero .t{grid-area:t;align-self:end}
 .hero .p{grid-area:p;position:relative}
 .hero .a{grid-area:a;align-self:start}
-.hero h1{font-size:clamp(32px,4.2vw,52px);font-weight:800;line-height:1.22;letter-spacing:-.015em;color:var(--gold)}
-.hero h1 span{display:block;font-size:.46em;font-weight:600;line-height:1.4;letter-spacing:0;color:var(--tq);margin-top:12px}
-.hero .sub{font-size:clamp(17px,1.7vw,19px);font-weight:400;line-height:1.8;color:#dcd9f2;margin:24px 0 0;max-width:32em}
+.hero h1{font-size:clamp(46px,6.6vw,84px);font-weight:800;line-height:1.12;letter-spacing:-.02em;color:var(--gold)}
+.hero h1 .st{display:block;font-size:clamp(22px,2.6vw,34px);font-weight:600;line-height:1.35;letter-spacing:0;color:var(--tq);margin-top:22px}
+.hero .kl{position:relative;display:inline-block;white-space:nowrap}
+.hero .kl::after{content:"";position:absolute;inset-inline:8% 4%;bottom:-.1em;height:.2em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M4 14C50 4 120 2 196 9' fill='none' stroke='%232fd4cf' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.hero .sub{font-size:clamp(18px,1.9vw,22px);font-weight:400;line-height:1.75;color:#e6e3f7;margin:26px 0 0;max-width:32em}
 .hero .a{display:flex;flex-wrap:wrap;gap:14px;margin-top:36px}
 .hero .note{flex-basis:100%;color:var(--mut);font-size:14px;line-height:1.7;margin:10px 0 0}
 .dreidel{width:100%;max-height:440px;display:block}
 .spin{transform-box:view-box;transform-origin:120px 284px;animation:wob 3.2s ease-in-out infinite alternate}
 @keyframes wob{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding:24px 0 64px;align-items:stretch}
-.step{display:flex;flex-direction:column;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:32px 28px 34px}
-.step .lt{display:inline-grid;place-items:center;width:50px;height:50px;border-radius:14px;font:800 26px/1 Heebo,sans-serif;margin-bottom:20px}
+.step{display:flex;flex-direction:column;align-items:center;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:32px 28px 34px}
+.step .lt{display:grid;place-items:center;width:64px;height:64px;border-radius:18px;margin-bottom:22px}
+.step .lt svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .step:nth-child(1) .lt{background:var(--tq);color:#04212a}
 .step:nth-child(2) .lt{background:var(--pp);color:#fff}
 .step:nth-child(3) .lt{background:var(--gold);color:#3a2700}
-.step h3{font-size:21px;font-weight:700;margin-bottom:10px}
-.step p{margin:0;font-size:17px;line-height:1.75;color:#d3d0ec}
+.step h3{font-size:23px;font-weight:700;margin-bottom:12px}
+.step p{margin:0;font-size:17px;line-height:1.75;color:#d3d0ec;max-width:24em}
 .hero{position:relative}
 .logo{position:absolute;left:0;top:18px;z-index:1;display:block;width:72px;height:72px;border-radius:50%;box-shadow:0 0 0 3px rgba(47,212,207,.35),0 0 32px rgba(47,212,207,.35)}
 .comm{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:32px 28px;margin-bottom:64px}
@@ -257,8 +260,8 @@ dialog.big #qr img{width:min(calc(100vh - 190px),82vw);height:auto;image-renderi
     <div class="hero">
       <img class="logo" src="logo.webp" alt="הוראה חכמה בעידן ה-AI" width="96" height="96">
       <div class="t">
-        <h1>אפליקציה ליצירת חידונים<span>בכל נושא לימודי</span></h1>
-        <p class="sub">כל מורה יכול ליצור חידון לתחום הדעת שלו, לבד או בעזרת AI, ולשלוח לתלמידים בקישור אחד. בלי הרשמה ובלי שרת.</p>
+        <h1>חידון <span class="kl">בקליק</span><span class="st">מהרעיון לחידון בכמה קליקים</span></h1>
+        <p class="sub">יוצרים, משתפים ומשחקים בכל נושא לימודי.<br>בעצמכם או בעזרת AI, ללא הרשמה.</p>
       </div>
       <div class="p">
         <svg class="dreidel" viewBox="0 0 240 300" role="img" aria-label="סביבון בצבעי טורקיז וסגול">
@@ -300,9 +303,9 @@ dialog.big #qr img{width:min(calc(100vh - 190px),82vw);height:auto;image-renderi
       </div>
     </div>
     <div class="steps">
-      <div class="step"><span class="lt">נ</span><h3>כותבים שאלות</h3><p>לבד, או מקבלים טיוטה מ-AI בעזרת הנחיה מוכנה. חמישה סוגי שאלות: בחירה מרובה, נכון או לא נכון, תשובה קצרה, סידור ברצף והתאמה. לכל שאלה אפשר להוסיף הסבר ותמונה.</p></div>
-      <div class="step"><span class="lt">ג</span><h3>משתפים בקישור</h3><p>קישור וקוד QR לתלמידים להקרנה בכיתה, וקישור נפרד לעמיתים שרוצים עותק משלהם לעריכה.</p></div>
-      <div class="step"><span class="lt">ה</span><h3>משחקים ולומדים</h3><p>כל תשובה נכונה מדליקה נר. בסוף מקבלים ציון, ועוברים על הטעויות יחד עם ההסבר.</p></div>
+      <div class="step"><span class="lt" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15.2 4.8l4 4M4 20l1-4.6L16.6 3.8a1.9 1.9 0 0 1 2.7 0l.9.9a1.9 1.9 0 0 1 0 2.7L8.6 19 4 20z"/></svg></span><h3>יוצרים חידון</h3><p>יוצרים שאלות בעצמכם או בעזרת AI. חמישה סוגי שאלות, עם אפשרות להוספת תמונות והסברים.</p></div>
+      <div class="step"><span class="lt" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg></span><h3>משתפים בקישור</h3><p>משתפים עם התלמידים באמצעות קישור או קוד QR. אפשר גם להעביר לעמיתים עותק לעריכה.</p></div>
+      <div class="step"><span class="lt" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.5 6.5h9a5 5 0 0 1 4.9 4l.9 4.7a2.6 2.6 0 0 1-4.6 2.1L15.8 15H8.2l-1.9 2.3a2.6 2.6 0 0 1-4.6-2.1l.9-4.7a5 5 0 0 1 4.9-4z"/><path d="M8 9.5v3.5M6.25 11.25h3.5"/><circle cx="15.5" cy="10.3" r=".6" fill="currentColor"/><circle cx="17.6" cy="12.3" r=".6" fill="currentColor"/></svg></span><h3>משחקים ולומדים</h3><p>התלמידים משחקים, מקבלים משוב מיידי, ציון בסיום ואפשרות ללמוד מהטעויות.</p></div>
     </div>
     <section class="comm" aria-labelledby="commH">
       <h2 id="commH">בואו להיות חלק מהקהילה</h2>
