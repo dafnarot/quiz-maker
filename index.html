@@ -62,20 +62,12 @@ main{position:relative;z-index:1}
 .step h3{font-size:22px;margin-bottom:6px}
 .step p{margin:0;color:var(--mut)}
 .logo{position:absolute;left:2%;bottom:6%;z-index:1;display:block;width:96px;height:96px;border-radius:50%;box-shadow:0 0 0 3px rgba(47,212,207,.35),0 0 32px rgba(47,212,207,.35)}
-.fig{position:relative;width:min(100%,390px);margin:0 auto;padding:18px 0 24px}
-.teacher{display:block;width:100%;height:auto;border-radius:46% 46% 28px 28px/30% 30% 28px 28px;border:3px solid rgba(245,201,92,.55);box-shadow:0 0 0 8px rgba(143,99,247,.18),0 0 60px rgba(47,212,207,.35),0 24px 60px rgba(0,0,0,.5)}
+.fig{position:relative;width:min(88%,380px);margin:0 auto;padding:10px 0 30px}
+.teacher{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:50% 22%;border-radius:50%;border:4px solid rgba(245,201,92,.6);box-shadow:0 0 0 10px rgba(143,99,247,.16),0 0 70px rgba(47,212,207,.35),0 24px 60px rgba(0,0,0,.5)}
 .fl{position:absolute;animation:flt 4s ease-in-out infinite alternate}
 @keyframes flt{from{transform:translateY(0)}to{transform:translateY(-9px)}}
-.fig .dreidel{width:42%;max-height:none;right:-17%;bottom:-6%;animation-delay:-1.2s;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
-.dr2{width:17%;left:-9%;top:12%;transform:rotate(-14deg);animation-name:flt2;animation-delay:-2.4s;opacity:.95}
-@keyframes flt2{from{transform:rotate(-14deg) translateY(0)}to{transform:rotate(-8deg) translateY(-8px)}}
-.qc{top:3%;right:-10%;display:grid;grid-template-columns:repeat(2,auto);gap:5px;padding:9px;border-radius:16px;background:rgba(13,21,64,.92);border:1px solid rgba(255,255,255,.22);box-shadow:0 12px 30px rgba(0,0,0,.45);font-size:13px}
-.qc .qm{grid-column:1/-1;justify-self:center;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--pp);color:#fff;font:18px/1 "Suez One",serif}
-.qc .ch{display:grid;place-items:center;min-width:44px;height:26px;padding:0 6px;border-radius:8px;background:rgba(255,255,255,.1);color:var(--mut);font-weight:700}
-.qc .ch.ok{background:var(--tq);color:#04212a}
-.okp{left:-11%;bottom:30%;display:flex;align-items:center;gap:7px;padding:8px 14px 8px 12px;border-radius:999px;background:var(--tq);color:#04212a;font-weight:700;font-size:15px;box-shadow:0 10px 26px rgba(47,212,207,.4);animation-delay:-.6s}
-.okp span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#04212a;color:var(--tq);font-size:13px}
-.fig .logo{left:-6%;bottom:2%;top:auto;right:auto}
+.fig .dreidel{width:44%;max-height:none;right:-24%;bottom:-2%;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+.fig .logo{left:4%;bottom:10%;top:auto;right:auto;width:22%;height:auto;aspect-ratio:1;border:3px solid #0d1540}
 .comm{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;margin-bottom:44px}
 .comm h2{font-size:clamp(24px,3vw,30px);color:var(--gold);margin:0 0 4px}
 .comm>p{margin:0 0 16px;color:var(--mut)}
@@ -103,7 +95,6 @@ footer b{color:var(--gold);font-weight:500}
 .c.now{box-shadow:0 0 0 2px var(--bg),0 0 0 4px rgba(255,255,255,.55)}
 @keyframes fl{0%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.08,.94) rotate(2deg)}100%{transform:scale(.95,1.06) rotate(-1deg)}}
 .stage{max-width:760px;margin:22px auto 48px}
-.qcard,.intro,.res{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.04));border:1px solid var(--line);border-radius:26px;padding:clamp(20px,4vw,36px)}
 .qnum{color:var(--mut);font-size:15px;display:flex;justify-content:space-between;gap:10px}
 .tbar{height:6px;border-radius:6px;background:rgba(255,255,255,.1);margin:10px 0 0;overflow:hidden}
 .tbar span{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--pp),var(--tq));transform-origin:right;animation:shr linear forwards}
@@ -251,10 +242,8 @@ dialog.big #qr img{width:min(calc(100vh - 190px),82vw);height:auto;image-renderi
 @media(max-width:760px){
 .hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "p" "a";text-align:center;padding-top:28px}
 .hero .sub{margin-inline:auto}
-.logo{width:56px;height:56px}
-.fig{width:min(72%,280px);padding:14px 0 18px}
-.qc{font-size:11px;padding:6px;gap:4px;right:-16%}.qc .ch{min-width:34px;height:22px}.qc .qm{width:22px;height:22px;font-size:14px}
-.okp{font-size:12px;padding:6px 10px;left:-16%}.okp span{width:18px;height:18px}
+.fig .logo{width:24%}
+.fig{width:min(70%,270px);padding:8px 0 20px}
 .hero .a{justify-content:center;margin-top:8px}
 .hero .p{margin-top:8px}
 .steps{grid-template-columns:minmax(0,1fr)}
@@ -279,9 +268,6 @@ dialog.big #qr img{width:min(calc(100vh - 190px),82vw);height:auto;image-renderi
       <div class="p">
        <div class="fig">
         <img class="teacher" src="teacher.webp" alt="דפנה, הדמות הווירטואלית של הקהילה, מקלידה ליד המחשב בכיתה" width="726" height="907">
-        <div class="fl qc" aria-hidden="true"><span class="qm">?</span><span class="ch">נ</span><span class="ch ok">ג ✓</span><span class="ch">ה</span><span class="ch">פ</span></div>
-        <div class="fl okp" aria-hidden="true"><span>✓</span>נכון!</div>
-        <svg class="fl dr2" viewBox="40 20 160 270" aria-hidden="true"><use href="#drG"/></svg>
         <img class="logo" src="logo.webp" alt="הוראה חכמה בעידן ה-AI" width="96" height="96">
         <svg class="fl dreidel" viewBox="0 0 240 300" role="img" aria-label="סביבון בצבעי טורקיז וסגול">
           <defs>
