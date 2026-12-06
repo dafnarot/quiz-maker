@@ -43,7 +43,7 @@ main{position:relative;z-index:1}
 /* home */
 .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"t p" "a p";column-gap:40px;align-items:center;padding:clamp(28px,6vw,72px) 0 24px}
 .hero .t{grid-area:t;align-self:end}
-.hero .p{grid-area:p}
+.hero .p{grid-area:p;position:relative}
 .hero .a{grid-area:a;align-self:start}
 .hero h1{font-size:clamp(36px,5.4vw,66px);line-height:1.1;color:var(--gold);text-shadow:0 0 30px rgba(245,201,92,.35)}
 .hero h1 span{display:block;font-size:.5em;color:var(--tq);text-shadow:0 0 24px rgba(47,212,207,.3);margin-top:6px}
@@ -61,7 +61,7 @@ main{position:relative;z-index:1}
 .step:nth-child(3) .lt{background:var(--gold);color:#3a2700}
 .step h3{font-size:22px;margin-bottom:6px}
 .step p{margin:0;color:var(--mut)}
-.logo{display:block;width:84px;height:84px;border-radius:50%;margin-bottom:16px;box-shadow:0 0 0 3px rgba(47,212,207,.35),0 0 32px rgba(47,212,207,.35)}
+.logo{position:absolute;left:2%;bottom:6%;z-index:1;display:block;width:96px;height:96px;border-radius:50%;box-shadow:0 0 0 3px rgba(47,212,207,.35),0 0 32px rgba(47,212,207,.35)}
 .comm{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;margin-bottom:44px}
 .comm h2{font-size:clamp(24px,3vw,30px);color:var(--gold);margin:0 0 4px}
 .comm>p{margin:0 0 16px;color:var(--mut)}
@@ -237,7 +237,7 @@ dialog.big #qr img{width:min(calc(100vh - 190px),82vw);height:auto;image-renderi
 @media(max-width:760px){
 .hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "p" "a";text-align:center;padding-top:28px}
 .hero .sub{margin-inline:auto}
-.logo{width:68px;height:68px;margin:0 auto 12px}
+.logo{width:64px;height:64px;left:4px;bottom:4px}
 .hero .a{justify-content:center;margin-top:8px}
 .dreidel{max-height:260px;margin:8px auto 0}
 .steps{grid-template-columns:minmax(0,1fr)}
@@ -256,11 +256,11 @@ dialog.big #qr img{width:min(calc(100vh - 190px),82vw);height:auto;image-renderi
   <div class="wrap">
     <div class="hero">
       <div class="t">
-        <img class="logo" src="logo.webp" alt="הוראה חכמה בעידן ה-AI" width="84" height="84">
         <h1>אפליקציה ליצירת חידונים<span>בכל נושא לימודי</span></h1>
         <p class="sub">כל מורה יכול ליצור חידון לתחום הדעת שלו, לבד או בעזרת AI, ולשלוח לתלמידים בקישור אחד. בלי הרשמה ובלי שרת.</p>
       </div>
       <div class="p">
+        <img class="logo" src="logo.webp" alt="הוראה חכמה בעידן ה-AI" width="96" height="96">
         <svg class="dreidel" viewBox="0 0 240 300" role="img" aria-label="סביבון בצבעי טורקיז וסגול">
           <defs>
             <linearGradient id="gF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ff3ee"/><stop offset="1" stop-color="#139a9d"/></linearGradient>
