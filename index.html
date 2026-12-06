@@ -7,20 +7,20 @@
 <meta name="description" content="אפליקציה ליצירת חידונים בכל נושא לימודי: כותבים שאלות לבד או בעזרת AI, ושולחים לתלמידים בקישור אחד.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Suez+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion: a warm Hanukkah game for a teachers' community, playful but tidy
    IDEA a dreidel game: answers are marked נ ג ה פ, every right answer lights a candle
    PICTURE a large turquoise and purple dreidel at home; a row of candles that lights up while playing
    COLOUR night navy ground, gold sparks, turquoise (right / primary), purple (support), gold flames
-   TYPE Suez One for titles and letters + Rubik for text
+   TYPE Heebo throughout: 800 main title, 700 headings, 600 subtitles and buttons, 400 text
    LAYOUT home: title and actions beside the dreidel, steps below; play: candles, then the question card; editor: one calm column */
 :root{color-scheme:dark;--bg:#070b24;--bg2:#101a4a;--ink:#f6f3ff;--mut:#bdb9e0;--gold:#f5c95c;--tq:#2fd4cf;--tq2:#14989b;--pp:#8f63f7;--pp2:#5b35c4;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.15);--ok:#2fd4cf;--bad:#ff7a9a}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:radial-gradient(1200px 700px at 80% -10%,#1d2a72 0,transparent 60%),radial-gradient(900px 600px at 0% 110%,#2a1660 0,transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.6 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip;min-height:100vh}
-h1,h2,h3{font-family:"Suez One",Rubik,serif;font-weight:400;line-height:1.1;letter-spacing:-.01em;margin:0;text-wrap:balance}
+body{background:radial-gradient(1200px 700px at 80% -10%,#1d2a72 0,transparent 60%),radial-gradient(900px 600px at 0% 110%,#2a1660 0,transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.65 Heebo,"Segoe UI",Arial,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:Heebo,sans-serif;font-weight:700;line-height:1.25;letter-spacing:-.01em;margin:0;text-wrap:balance}
 button,input,textarea,select{font:inherit;color:inherit}
 a{color:var(--tq)}
 #sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
@@ -29,46 +29,41 @@ a{color:var(--tq)}
 main{position:relative;z-index:1}
 .wrap{max-width:1120px;margin:0 auto;padding:0 max(16px,4vw)}
 [hidden]{display:none!important}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:999px;border:1px solid var(--line);background:var(--card2);cursor:pointer;font-weight:500;text-decoration:none;color:var(--ink);transition:transform .15s,background .15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:999px;border:1px solid var(--line);background:var(--card2);cursor:pointer;font-weight:600;text-decoration:none;color:var(--ink);transition:transform .15s,background .15s}
 .btn:hover{background:rgba(255,255,255,.14)}
 .btn:active{transform:scale(.97)}
 .btn:focus-visible,.ans:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.ib:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.btn.pri{background:linear-gradient(135deg,var(--tq),var(--tq2));border-color:transparent;color:#04212a;font-weight:700;box-shadow:0 6px 24px rgba(47,212,207,.28)}
+.btn.pri{background:linear-gradient(135deg,var(--tq),var(--tq2));border-color:transparent;color:#04212a;font-weight:600;box-shadow:0 6px 24px rgba(47,212,207,.28)}
 .btn.pri:hover{filter:brightness(1.08)}
-.btn.pp{background:linear-gradient(135deg,var(--pp),var(--pp2));border-color:transparent;color:#fff;font-weight:700}
+.btn.pp{background:linear-gradient(135deg,var(--pp),var(--pp2));border-color:transparent;color:#fff;font-weight:600}
 .btn.sm{min-height:40px;padding:6px 14px;font-size:15px}
 .ib{min-width:40px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:inline-grid;place-items:center;padding:0 10px;font-size:14px}
 .ib:hover{background:var(--card2)}
 .ib svg{width:18px;height:18px}
 /* home */
-.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"t p" "a p";column-gap:40px;align-items:center;padding:clamp(28px,6vw,72px) 0 24px}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"t p" "a p";column-gap:clamp(32px,6vw,80px);align-items:center;padding:clamp(56px,8vw,104px) 0 48px}
 .hero .t{grid-area:t;align-self:end}
 .hero .p{grid-area:p;position:relative}
 .hero .a{grid-area:a;align-self:start}
-.hero h1{font-size:clamp(36px,5.4vw,66px);line-height:1.1;color:var(--gold);text-shadow:0 0 30px rgba(245,201,92,.35)}
-.hero h1 span{display:block;font-size:.5em;color:var(--tq);text-shadow:0 0 24px rgba(47,212,207,.3);margin-top:6px}
-.hero .sub{font-size:clamp(18px,2vw,21px);color:var(--ink);margin:14px 0 0;max-width:30em}
-.hero .a{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
-.hero .note{flex-basis:100%;color:var(--mut);font-size:14px;margin:4px 0 0}
+.hero h1{font-size:clamp(32px,4.2vw,52px);font-weight:800;line-height:1.22;letter-spacing:-.015em;color:var(--gold)}
+.hero h1 span{display:block;font-size:.46em;font-weight:600;line-height:1.4;letter-spacing:0;color:var(--tq);margin-top:12px}
+.hero .sub{font-size:clamp(17px,1.7vw,19px);font-weight:400;line-height:1.8;color:#dcd9f2;margin:24px 0 0;max-width:32em}
+.hero .a{display:flex;flex-wrap:wrap;gap:14px;margin-top:36px}
+.hero .note{flex-basis:100%;color:var(--mut);font-size:14px;line-height:1.7;margin:10px 0 0}
 .dreidel{width:100%;max-height:440px;display:block}
 .spin{transform-box:view-box;transform-origin:120px 284px;animation:wob 3.2s ease-in-out infinite alternate}
 @keyframes wob{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:16px 0 40px}
-.step{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
-.step .lt{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:14px;font:30px/1 "Suez One",serif;margin-bottom:12px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding:24px 0 64px;align-items:stretch}
+.step{display:flex;flex-direction:column;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:32px 28px 34px}
+.step .lt{display:inline-grid;place-items:center;width:50px;height:50px;border-radius:14px;font:800 26px/1 Heebo,sans-serif;margin-bottom:20px}
 .step:nth-child(1) .lt{background:var(--tq);color:#04212a}
 .step:nth-child(2) .lt{background:var(--pp);color:#fff}
 .step:nth-child(3) .lt{background:var(--gold);color:#3a2700}
-.step h3{font-size:22px;margin-bottom:6px}
-.step p{margin:0;color:var(--mut)}
+.step h3{font-size:21px;font-weight:700;margin-bottom:10px}
+.step p{margin:0;font-size:17px;line-height:1.75;color:#d3d0ec}
 .hero{position:relative}
-.logo{position:absolute;left:0;top:14px;z-index:1;display:block;width:78px;height:78px;border-radius:50%;box-shadow:0 0 0 3px rgba(47,212,207,.35),0 0 32px rgba(47,212,207,.35)}
-.fig{position:relative;width:min(88%,380px);margin:0 auto;padding:10px 0 30px}
-.teacher{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:50% 22%;border-radius:50%;border:4px solid rgba(245,201,92,.6);box-shadow:0 0 0 10px rgba(143,99,247,.16),0 0 70px rgba(47,212,207,.35),0 24px 60px rgba(0,0,0,.5)}
-.fl{position:absolute;animation:flt 4s ease-in-out infinite alternate}
-@keyframes flt{from{transform:translateY(0)}to{transform:translateY(-9px)}}
-.fig .dreidel{width:44%;max-height:none;right:-24%;bottom:-2%;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
-.comm{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;margin-bottom:44px}
+.logo{position:absolute;left:0;top:18px;z-index:1;display:block;width:72px;height:72px;border-radius:50%;box-shadow:0 0 0 3px rgba(47,212,207,.35),0 0 32px rgba(47,212,207,.35)}
+.comm{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:32px 28px;margin-bottom:64px}
 .comm h2{font-size:clamp(24px,3vw,30px);color:var(--gold);margin:0 0 4px}
 .comm>p{margin:0 0 16px;color:var(--mut)}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
@@ -84,7 +79,7 @@ footer{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap
 footer b{color:var(--gold);font-weight:500}
 /* play */
 .ptop{display:flex;align-items:center;gap:12px;padding:18px 0 4px}
-.ptop .pt{flex:1;font:20px/1.2 "Suez One",serif;color:var(--gold);text-align:center;overflow-wrap:anywhere}
+.ptop .pt{flex:1;font:800 20px/1.2 Heebo,sans-serif;color:var(--gold);text-align:center;overflow-wrap:anywhere}
 .candles{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:14px 16px;padding:34px 12px 10px;margin:6px auto 0;max-width:720px;border-bottom:4px solid var(--gold);border-radius:0 0 40% 40%/0 0 14px 14px}
 .c{position:relative;width:16px;height:46px;border-radius:5px 5px 2px 2px;background:linear-gradient(90deg,#3a3f6b,#23274a);transition:background .4s}
 .c b{position:absolute;left:50%;bottom:calc(100% + 3px);width:14px;height:22px;margin-left:-7px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(circle at 50% 72%,#fff 0 16%,#ffe7a0 30%,var(--gold) 52%,#ff9a3c 100%);box-shadow:0 0 16px 5px rgba(245,201,92,.45);opacity:0;transform:scale(.2);transform-origin:50% 100%;transition:opacity .35s,transform .35s}
@@ -106,7 +101,7 @@ footer b{color:var(--gold);font-weight:500}
 .ans:hover:not(:disabled){border-color:var(--tq);background:rgba(47,212,207,.08)}
 .ans:active:not(:disabled){transform:scale(.98)}
 .ans:disabled{cursor:default}
-.let{flex:none;display:inline-grid;place-items:center;width:42px;height:42px;border-radius:12px;font:24px/1 "Suez One",serif;background:var(--pp);color:#fff}
+.let{flex:none;display:inline-grid;place-items:center;width:42px;height:42px;border-radius:12px;font:800 24px/1 Heebo,sans-serif;background:var(--pp);color:#fff}
 .ans:nth-child(2) .let{background:var(--tq);color:#04212a}
 .ans:nth-child(3) .let{background:var(--gold);color:#3a2700}
 .ans:nth-child(4) .let{background:#ff8fb1;color:#3b0a1c}
@@ -126,7 +121,7 @@ footer b{color:var(--gold);font-weight:500}
 .meta li{padding:4px 14px;border-radius:999px;background:var(--card2);color:var(--mut);font-size:15px}
 .hint{color:var(--mut);font-size:14px}
 .res{text-align:center}
-.big{font:clamp(64px,12vw,110px)/1 "Suez One",serif;color:var(--gold);text-shadow:0 0 36px rgba(245,201,92,.45)}
+.big{font:800 clamp(64px,12vw,110px)/1 Heebo,sans-serif;color:var(--gold)}
 .big small{font-size:.45em;color:var(--mut)}
 .res h2{font-size:clamp(26px,4vw,36px);margin:10px 0 6px}
 .res .acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
@@ -151,7 +146,7 @@ select{appearance:auto}
 .chk{display:inline-flex;align-items:center;gap:8px;min-height:40px;cursor:pointer}
 .chk input{width:20px;height:20px;accent-color:var(--tq)}
 .qed header{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.qed .qn{font:20px/1 "Suez One",serif;color:var(--gold);margin-inline-end:auto}
+.qed .qn{font:800 20px/1 Heebo,sans-serif;color:var(--gold);margin-inline-end:auto}
 .qed.bad{border-color:rgba(255,122,154,.55)}
 .warn{color:var(--bad);font-size:14px;margin:8px 0 0}
 .warn:empty{display:none}
@@ -189,7 +184,7 @@ summary{cursor:pointer;color:var(--tq);min-height:36px;display:flex;align-items:
 .short input.no{border-color:var(--bad);background:rgba(255,122,154,.1)}
 .olist{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .oi{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:16px;border:2px solid var(--line);background:rgba(7,11,36,.55);font-size:18px}
-.oi .on{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--pp);color:#fff;font:20px/1 "Suez One",serif}
+.oi .on{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--pp);color:#fff;font:800 20px/1 Heebo,sans-serif}
 .oi .ot{flex:1}
 .oi .ob{display:flex;gap:6px;flex:none}
 .oi.ok,.mb.ok{border-color:var(--ok);background:rgba(47,212,207,.12)}
@@ -240,12 +235,11 @@ dialog.big #qr img{width:min(calc(100vh - 190px),82vw);height:auto;image-renderi
 #toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,30px);opacity:0;z-index:50;background:#fff;color:#0b1030;padding:12px 20px;border-radius:999px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:opacity .25s,transform .25s;max-width:calc(100vw - 32px);text-align:center;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media(max-width:760px){
-.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "p" "a";text-align:center;padding-top:28px}
+.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "p" "a";text-align:center;padding-top:76px}
 .hero .sub{margin-inline:auto}
-.fig{width:min(70%,270px);padding:8px 0 20px}
-.logo{width:46px;height:46px;top:8px}
-.hero .a{justify-content:center;margin-top:8px}
-.hero .p{margin-top:8px}
+.logo{width:50px;height:50px;top:14px}
+.hero .a{justify-content:center;margin-top:24px}
+.dreidel{max-height:260px;margin:8px auto 0}
 .steps{grid-template-columns:minmax(0,1fr)}
 .answers{grid-template-columns:minmax(0,1fr)}
 .candles{gap:12px 11px;padding-top:30px}
@@ -267,9 +261,7 @@ dialog.big #qr img{width:min(calc(100vh - 190px),82vw);height:auto;image-renderi
         <p class="sub">כל מורה יכול ליצור חידון לתחום הדעת שלו, לבד או בעזרת AI, ולשלוח לתלמידים בקישור אחד. בלי הרשמה ובלי שרת.</p>
       </div>
       <div class="p">
-       <div class="fig">
-        <img class="teacher" src="teacher.webp" alt="דפנה, הדמות הווירטואלית של הקהילה, מקלידה ליד המחשב בכיתה" width="726" height="907">
-        <svg class="fl dreidel" viewBox="0 0 240 300" role="img" aria-label="סביבון בצבעי טורקיז וסגול">
+        <svg class="dreidel" viewBox="0 0 240 300" role="img" aria-label="סביבון בצבעי טורקיז וסגול">
           <defs>
             <linearGradient id="gF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ff3ee"/><stop offset="1" stop-color="#139a9d"/></linearGradient>
             <linearGradient id="gS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a47bff"/><stop offset="1" stop-color="#4b2aa8"/></linearGradient>
@@ -291,8 +283,8 @@ dialog.big #qr img{width:min(calc(100vh - 190px),82vw);height:auto;image-renderi
             <polygon points="50,192 120,222 120,284" fill="#10898c"/>
             <polygon points="120,222 190,192 120,284" fill="#3f2292"/>
             <polyline points="50,100 120,130 190,100" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
-            <text x="85" y="146" transform="matrix(1,0.4286,0,1,0,0)" text-anchor="middle" font-family="Suez One, serif" font-size="66" fill="#04212a">נ</text>
-            <text x="155" y="246" transform="matrix(1,-0.4286,0,1,0,0)" text-anchor="middle" font-family="Suez One, serif" font-size="66" fill="#f5c95c">ג</text>
+            <text x="85" y="146" transform="matrix(1,0.4286,0,1,0,0)" text-anchor="middle" font-family="Heebo, sans-serif" font-weight="800" font-size="64" fill="#04212a">נ</text>
+            <text x="155" y="246" transform="matrix(1,-0.4286,0,1,0,0)" text-anchor="middle" font-family="Heebo, sans-serif" font-weight="800" font-size="64" fill="#f5c95c">ג</text>
           </g>
           <g fill="#f5c95c">
             <path d="M28 52l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
@@ -300,7 +292,6 @@ dialog.big #qr img{width:min(calc(100vh - 190px),82vw);height:auto;image-renderi
             <path d="M214 214l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
           </g>
         </svg>
-       </div>
       </div>
       <div class="a">
         <a class="btn pri" href="#edit" id="hEdit">צרו חידון משלכם</a>
