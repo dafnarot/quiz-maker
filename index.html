@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>אפליקציה ליצירת חידונים בכל נושא לימודי</title>
+<meta name="description" content="אפליקציה ליצירת חידונים בכל נושא לימודי: כותבים שאלות לבד או בעזרת AI, ושולחים לתלמידים בקישור אחד.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Suez+One&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a warm Hanukkah game for a teachers' community, playful but tidy
+   IDEA a dreidel game: answers are marked נ ג ה פ, every right answer lights a candle
+   PICTURE a large turquoise and purple dreidel at home; a row of candles that lights up while playing
+   COLOUR night navy ground, gold sparks, turquoise (right / primary), purple (support), gold flames
+   TYPE Suez One for titles and letters + Rubik for text
+   LAYOUT home: title and actions beside the dreidel, steps below; play: candles, then the question card; editor: one calm column */
+:root{color-scheme:dark;--bg:#070b24;--bg2:#101a4a;--ink:#f6f3ff;--mut:#bdb9e0;--gold:#f5c95c;--tq:#2fd4cf;--tq2:#14989b;--pp:#8f63f7;--pp2:#5b35c4;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.15);--ok:#2fd4cf;--bad:#ff7a9a}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(1200px 700px at 80% -10%,#1d2a72 0,transparent 60%),radial-gradient(900px 600px at 0% 110%,#2a1660 0,transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.6 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Suez One",Rubik,serif;font-weight:400;line-height:1.1;letter-spacing:-.01em;margin:0;text-wrap:balance}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:var(--tq)}
+#sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#sky i{position:absolute;border-radius:50%;background:var(--gold);box-shadow:0 0 6px 1px rgba(245,201,92,.6);animation:tw 3s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.15}to{opacity:.9}}
+main{position:relative;z-index:1}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(16px,4vw)}
+[hidden]{display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:999px;border:1px solid var(--line);background:var(--card2);cursor:pointer;font-weight:500;text-decoration:none;color:var(--ink);transition:transform .15s,background .15s}
+.btn:hover{background:rgba(255,255,255,.14)}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible,.ans:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.ib:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn.pri{background:linear-gradient(135deg,var(--tq),var(--tq2));border-color:transparent;color:#04212a;font-weight:700;box-shadow:0 6px 24px rgba(47,212,207,.28)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.pp{background:linear-gradient(135deg,var(--pp),var(--pp2));border-color:transparent;color:#fff;font-weight:700}
+.btn.sm{min-height:40px;padding:6px 14px;font-size:15px}
+.ib{min-width:40px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:inline-grid;place-items:center;padding:0 10px;font-size:14px}
+.ib:hover{background:var(--card2)}
+.ib svg{width:18px;height:18px}
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"t p" "a p";column-gap:40px;align-items:center;padding:clamp(28px,6vw,72px) 0 24px}
+.hero .t{grid-area:t;align-self:end}
+.hero .p{grid-area:p}
+.hero .a{grid-area:a;align-self:start}
+.hero h1{font-size:clamp(36px,5.4vw,66px);line-height:1.1;color:var(--gold);text-shadow:0 0 30px rgba(245,201,92,.35)}
+.hero h1 span{display:block;font-size:.5em;color:var(--tq);text-shadow:0 0 24px rgba(47,212,207,.3);margin-top:6px}
+.hero .sub{font-size:clamp(18px,2vw,21px);color:var(--ink);margin:14px 0 0;max-width:30em}
+.hero .a{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.hero .note{flex-basis:100%;color:var(--mut);font-size:14px;margin:4px 0 0}
+.dreidel{width:100%;max-height:440px;display:block}
+.spin{transform-box:view-box;transform-origin:120px 284px;animation:wob 3.2s ease-in-out infinite alternate}
+@keyframes wob{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:16px 0 40px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
+.step .lt{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:14px;font:30px/1 "Suez One",serif;margin-bottom:12px}
+.step:nth-child(1) .lt{background:var(--tq);color:#04212a}
+.step:nth-child(2) .lt{background:var(--pp);color:#fff}
+.step:nth-child(3) .lt{background:var(--gold);color:#3a2700}
+.step h3{font-size:22px;margin-bottom:6px}
+.step p{margin:0;color:var(--mut)}
+.logo{display:block;width:84px;height:84px;border-radius:50%;margin-bottom:16px;box-shadow:0 0 0 3px rgba(47,212,207,.35),0 0 32px rgba(47,212,207,.35)}
+.comm{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;margin-bottom:44px}
+.comm h2{font-size:clamp(24px,3vw,30px);color:var(--gold);margin:0 0 4px}
+.comm>p{margin:0 0 16px;color:var(--mut)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.cl{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:rgba(4,7,26,.45);color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
+.cl:hover{border-color:var(--tq);transform:translateY(-2px)}
+.cl:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.cl .ci{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;font-weight:700;font-size:15px;color:#fff}
+.cl .ci.wa{background:#1fa855}.cl .ci.fb{background:#1877f2}
+.cl b{display:block;font-weight:500;line-height:1.3}
+.cl small{display:block;color:var(--mut);font-size:13px}
+footer img{width:40px;height:40px;border-radius:50%;flex:none}
+footer{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center;color:var(--mut);font-size:14px;padding:26px 16px 34px;border-top:1px solid var(--line)}
+footer b{color:var(--gold);font-weight:500}
+/* play */
+.ptop{display:flex;align-items:center;gap:12px;padding:18px 0 4px}
+.ptop .pt{flex:1;font:20px/1.2 "Suez One",serif;color:var(--gold);text-align:center;overflow-wrap:anywhere}
+.candles{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:14px 16px;padding:34px 12px 10px;margin:6px auto 0;max-width:720px;border-bottom:4px solid var(--gold);border-radius:0 0 40% 40%/0 0 14px 14px}
+.c{position:relative;width:16px;height:46px;border-radius:5px 5px 2px 2px;background:linear-gradient(90deg,#3a3f6b,#23274a);transition:background .4s}
+.c b{position:absolute;left:50%;bottom:calc(100% + 3px);width:14px;height:22px;margin-left:-7px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(circle at 50% 72%,#fff 0 16%,#ffe7a0 30%,var(--gold) 52%,#ff9a3c 100%);box-shadow:0 0 16px 5px rgba(245,201,92,.45);opacity:0;transform:scale(.2);transform-origin:50% 100%;transition:opacity .35s,transform .35s}
+.c::before{content:"";position:absolute;left:50%;top:-4px;width:2px;height:5px;margin-left:-1px;background:#222}
+.c.lit{background:linear-gradient(90deg,var(--c1,#7ff5f0),var(--c2,var(--tq2)));box-shadow:0 0 14px -2px var(--c1,#7ff5f0)}
+.c.lit b{opacity:1;transform:scale(1);animation:fl 1.4s ease-in-out infinite alternate}
+.c.miss{background:linear-gradient(90deg,#5a5f88,#3a3f63);opacity:.55}
+.c.now{box-shadow:0 0 0 2px var(--bg),0 0 0 4px rgba(255,255,255,.55)}
+@keyframes fl{0%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.08,.94) rotate(2deg)}100%{transform:scale(.95,1.06) rotate(-1deg)}}
+.stage{max-width:760px;margin:22px auto 48px}
+.qcard,.intro,.res{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.04));border:1px solid var(--line);border-radius:26px;padding:clamp(20px,4vw,36px)}
+.qnum{color:var(--mut);font-size:15px;display:flex;justify-content:space-between;gap:10px}
+.tbar{height:6px;border-radius:6px;background:rgba(255,255,255,.1);margin:10px 0 0;overflow:hidden}
+.tbar span{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--pp),var(--tq));transform-origin:right;animation:shr linear forwards}
+@keyframes shr{to{transform:scaleX(0)}}
+.qtext{font-size:clamp(24px,3.4vw,34px);margin:14px 0 18px}
+.qimg{display:block;max-width:100%;max-height:300px;margin:0 auto 18px;border-radius:16px}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ans{display:flex;align-items:center;gap:14px;text-align:start;min-height:64px;padding:10px 14px;border-radius:18px;border:2px solid var(--line);background:rgba(7,11,36,.55);cursor:pointer;font-size:18px;transition:border-color .2s,background .2s,transform .12s}
+.ans:hover:not(:disabled){border-color:var(--tq);background:rgba(47,212,207,.08)}
+.ans:active:not(:disabled){transform:scale(.98)}
+.ans:disabled{cursor:default}
+.let{flex:none;display:inline-grid;place-items:center;width:42px;height:42px;border-radius:12px;font:24px/1 "Suez One",serif;background:var(--pp);color:#fff}
+.ans:nth-child(2) .let{background:var(--tq);color:#04212a}
+.ans:nth-child(3) .let{background:var(--gold);color:#3a2700}
+.ans:nth-child(4) .let{background:#ff8fb1;color:#3b0a1c}
+.ans.right{border-color:var(--ok);background:rgba(47,212,207,.16)}
+.ans.wrong{border-color:var(--bad);background:rgba(255,122,154,.12)}
+.ans.dim{opacity:.45}
+.fb{margin-top:18px;padding:16px 18px;border-radius:18px;background:rgba(255,255,255,.06);display:grid;gap:10px}
+.fb h3{font-size:24px}
+.fb.ok h3{color:var(--tq)}
+.fb.no h3{color:var(--bad)}
+.fb p{margin:0;color:var(--ink)}
+.fb .btn{justify-self:start}
+.intro{text-align:center}
+.intro h2{font-size:clamp(30px,5vw,44px);color:var(--gold)}
+.intro p{color:var(--ink);margin:12px auto 0;max-width:34em}
+.meta{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;list-style:none;padding:0;margin:18px 0 22px}
+.meta li{padding:4px 14px;border-radius:999px;background:var(--card2);color:var(--mut);font-size:15px}
+.hint{color:var(--mut);font-size:14px}
+.res{text-align:center}
+.big{font:clamp(64px,12vw,110px)/1 "Suez One",serif;color:var(--gold);text-shadow:0 0 36px rgba(245,201,92,.45)}
+.big small{font-size:.45em;color:var(--mut)}
+.res h2{font-size:clamp(26px,4vw,36px);margin:10px 0 6px}
+.res .acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
+.review{text-align:start;margin-top:24px;display:grid;gap:10px}
+.review h3{font-size:22px}
+.rv{padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.05);border-inline-start:4px solid var(--bad)}
+.rv p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.rv p b{color:var(--ink);font-weight:500}
+/* editor */
+.ebar{position:sticky;top:0;z-index:5;background:rgba(7,11,36,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.ebar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-block:12px}
+.ebar h2{font-size:24px;color:var(--gold);margin-inline-end:auto}
+.ecol{max-width:820px;margin:0 auto;padding:22px 0 50px;display:grid;gap:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.panel h3{font-size:22px;margin-bottom:10px}
+.lead{color:var(--mut);margin:0 0 4px;font-size:15px}
+label.f{display:grid;gap:6px;margin-top:12px;font-size:15px;color:var(--mut)}
+input[type=text],input[type=url],textarea,select{width:100%;font-size:16px;padding:11px 13px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(4,7,26,.6);color:var(--ink)}
+textarea{resize:vertical;min-height:52px}
+select{appearance:auto}
+.row{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-top:14px}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:40px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--tq)}
+.qed header{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.qed .qn{font:20px/1 "Suez One",serif;color:var(--gold);margin-inline-end:auto}
+.qed.bad{border-color:rgba(255,122,154,.55)}
+.warn{color:var(--bad);font-size:14px;margin:8px 0 0}
+.warn:empty{display:none}
+.alist{display:grid;gap:8px;margin-top:12px}
+.arow{display:flex;align-items:center;gap:8px}
+.rc{position:relative;flex:none;cursor:pointer}
+.rc input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.rc .let{width:40px;height:40px;font-size:22px;background:rgba(255,255,255,.1);color:var(--mut);border:2px solid transparent}
+.rc input:checked+.let{background:var(--tq);color:#04212a;border-color:#bffaf7}
+.rc input:focus-visible+.let{outline:3px solid var(--gold);outline-offset:2px}
+.arow input[type=text]{flex:1}
+.ahint{font-size:13px;color:var(--mut);margin:6px 0 0}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--tq);min-height:36px;display:flex;align-items:center}
+.types{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tchip{min-height:36px;padding:4px 13px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:14px;color:var(--mut)}
+.tchip:hover{border-color:var(--tq);color:var(--ink)}
+.tchip.on{background:var(--pp);border-color:var(--pp);color:#fff}
+.tchip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.addp{border-style:dashed}
+.addp .tchip{min-height:46px;padding:6px 18px;font-size:16px;color:var(--ink);background:var(--card2)}
+.addp .tchip::before{content:"+ ";color:var(--tq);font-weight:700}
+.nb{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.1);color:var(--mut);font-weight:700}
+.prow{display:flex;align-items:center;gap:8px}
+.prow input{flex:1}
+.prow .lk{flex:none;color:var(--tq);font-weight:700}
+.tfrow{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;margin-top:12px;color:var(--mut)}
+/* play: extra question types */
+.qtype{color:var(--tq)}
+.tf .ans:nth-child(1) .let{background:var(--tq);color:#04212a}
+.tf .ans:nth-child(2) .let{background:#ff8fb1;color:#3b0a1c}
+.short{display:flex;flex-wrap:wrap;gap:10px}
+.short input{flex:1 1 220px;font-size:20px;padding:14px 16px;border-radius:16px;border:2px solid rgba(255,255,255,.25)}
+.short input.ok{border-color:var(--ok);background:rgba(47,212,207,.12)}
+.short input.no{border-color:var(--bad);background:rgba(255,122,154,.1)}
+.olist{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.oi{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:16px;border:2px solid var(--line);background:rgba(7,11,36,.55);font-size:18px}
+.oi .on{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--pp);color:#fff;font:20px/1 "Suez One",serif}
+.oi .ot{flex:1}
+.oi .ob{display:flex;gap:6px;flex:none}
+.oi.ok,.mb.ok{border-color:var(--ok);background:rgba(47,212,207,.12)}
+.oi.no,.mb.no{border-color:var(--bad);background:rgba(255,122,154,.1)}
+.oi.moved{animation:pop .3s ease-out}
+@keyframes pop{from{transform:scale(.96);background:rgba(245,201,92,.18)}to{transform:none}}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px}
+.mcol{display:grid;gap:8px;align-content:start}
+.mcol h4{margin:0;font-size:14px;color:var(--mut);font-weight:500}
+.mb{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:8px 12px;border-radius:14px;border:2px solid var(--line);background:rgba(7,11,36,.55);cursor:pointer;text-align:start;font-size:17px}
+.mb:hover:not(:disabled){border-color:var(--tq)}
+.mb:disabled{cursor:default}
+.mb .bd{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;font-weight:700;font-size:15px;background:rgba(255,255,255,.1);color:var(--mut)}
+.mb.act{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,201,92,.25)}
+.mb:focus-visible,.oi .ib:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.chkb{margin-top:16px}
+.fbl{margin:0;padding-inline-start:22px;display:grid;gap:2px}
+.tools{display:flex;flex-wrap:wrap;gap:10px}
+/* AI helper */
+.aip{border-color:rgba(164,123,255,.55);background:linear-gradient(135deg,rgba(124,77,255,.18),rgba(47,212,207,.08))}
+.aip h3::before{content:"✦ ";color:var(--gold)}
+#dAi{width:min(680px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto}
+.ais{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.ais h4{margin:0 0 2px;font-size:18px;display:flex;gap:10px;align-items:center}
+.ais h4 .lt{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#1a1440;font-size:16px;flex:none}
+.ais p{margin:0;color:var(--mut);font-size:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media(max-width:520px){.g2{grid-template-columns:1fr}}
+.tcb{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:6px}
+#aiOut{direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:13px;min-height:110px}
+.aierr{color:#ff9d9d;font-size:14px;margin-top:6px}
+/* dialogs, toast */
+dialog{width:min(560px,calc(100vw - 32px));border:1px solid var(--line);border-radius:24px;padding:24px;background:#0d1540;color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(3,5,18,.7);backdrop-filter:blur(3px)}
+dialog h3{font-size:26px;color:var(--gold);margin-bottom:6px}
+.lnk{display:flex;gap:8px;margin-top:8px}
+.lnk input{direction:ltr;text-align:left;font-size:14px}
+.sh{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.sh h4{margin:0 0 2px;font-size:18px}
+.sh p{margin:0;color:var(--mut);font-size:14px}
+#qr{display:grid;place-items:center;margin-top:12px;min-height:20px;color:var(--mut);font-size:14px;text-align:center}
+#qr img,#qr canvas{background:#fff;padding:10px;border-radius:14px;max-width:100%}
+dialog.big{width:min(96vw,96vh + 40px)}
+dialog.big .lead,dialog.big .sh:not(:first-of-type),dialog.big .lnk,dialog.big .sh h4,dialog.big .sh p{display:none}
+dialog.big .dacts{display:none}
+dialog.big #qr img{width:min(calc(100vh - 190px),82vw);height:auto;image-rendering:pixelated}
+.dacts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:20px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,30px);opacity:0;z-index:50;background:#fff;color:#0b1030;padding:12px 20px;border-radius:999px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:opacity .25s,transform .25s;max-width:calc(100vw - 32px);text-align:center;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:760px){
+.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "p" "a";text-align:center;padding-top:28px}
+.hero .sub{margin-inline:auto}
+.logo{width:68px;height:68px;margin:0 auto 12px}
+.hero .a{justify-content:center;margin-top:8px}
+.dreidel{max-height:260px;margin:8px auto 0}
+.steps{grid-template-columns:minmax(0,1fr)}
+.answers{grid-template-columns:minmax(0,1fr)}
+.candles{gap:12px 11px;padding-top:30px}
+.c{width:13px;height:38px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.c.lit b{transform:none}}
+</style>
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<main>
+<!-- HOME -->
+<section class="view" id="v-home">
+  <div class="wrap">
+    <div class="hero">
+      <div class="t">
+        <img class="logo" src="logo.webp" alt="הוראה חכמה בעידן ה-AI" width="84" height="84">
+        <h1>אפליקציה ליצירת חידונים<span>בכל נושא לימודי</span></h1>
+        <p class="sub">כל מורה יכול ליצור חידון לתחום הדעת שלו, לבד או בעזרת AI, ולשלוח לתלמידים בקישור אחד. בלי הרשמה ובלי שרת.</p>
+      </div>
+      <div class="p">
+        <svg class="dreidel" viewBox="0 0 240 300" role="img" aria-label="סביבון בצבעי טורקיז וסגול">
+          <defs>
+            <linearGradient id="gF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ff3ee"/><stop offset="1" stop-color="#139a9d"/></linearGradient>
+            <linearGradient id="gS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a47bff"/><stop offset="1" stop-color="#4b2aa8"/></linearGradient>
+            <linearGradient id="gH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe49a"/><stop offset="1" stop-color="#c98d1e"/></linearGradient>
+            <radialGradient id="gGlow"><stop offset="0" stop-color="#2fd4cf" stop-opacity=".45"/><stop offset="1" stop-color="#2fd4cf" stop-opacity="0"/></radialGradient>
+          </defs>
+          <circle cx="120" cy="160" r="118" fill="url(#gGlow)"/>
+          <ellipse cx="120" cy="288" rx="46" ry="7" fill="#000" opacity=".45"/>
+          <g class="spin">
+            <polygon points="120,70 190,100 120,130 50,100" fill="#c9b2ff"/>
+            <polygon points="120,74 180,100 120,124 60,100" fill="#b096fb"/>
+            <ellipse cx="120" cy="101" rx="20" ry="8" fill="#5b35c4" opacity=".45"/>
+            <rect x="110" y="30" width="20" height="70" rx="9" fill="url(#gH)"/>
+            <rect x="114" y="35" width="5" height="58" rx="2.5" fill="#fff" opacity=".45"/>
+            <ellipse cx="120" cy="99" rx="15" ry="6" fill="#c98d1e"/>
+            <ellipse cx="120" cy="97" rx="11" ry="4" fill="#ffe49a"/>
+            <polygon points="50,100 120,130 120,222 50,192" fill="url(#gF)"/>
+            <polygon points="120,130 190,100 190,192 120,222" fill="url(#gS)"/>
+            <polygon points="50,192 120,222 120,284" fill="#10898c"/>
+            <polygon points="120,222 190,192 120,284" fill="#3f2292"/>
+            <polyline points="50,100 120,130 190,100" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
+            <text x="85" y="146" transform="matrix(1,0.4286,0,1,0,0)" text-anchor="middle" font-family="Suez One, serif" font-size="66" fill="#04212a">נ</text>
+            <text x="155" y="246" transform="matrix(1,-0.4286,0,1,0,0)" text-anchor="middle" font-family="Suez One, serif" font-size="66" fill="#f5c95c">ג</text>
+          </g>
+          <g fill="#f5c95c">
+            <path d="M28 52l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
+            <path d="M206 36l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
+            <path d="M214 214l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
+          </g>
+        </svg>
+      </div>
+      <div class="a">
+        <a class="btn pri" href="#edit" id="hEdit">צרו חידון משלכם</a>
+        <a class="btn" href="#demo">נסו את חידון החנוכה</a>
+        <p class="note" id="hNote">פותחים, משנים את השאלות לתחום הדעת שלכם ומשתפים. החידון נשמר אוטומטית בדפדפן.</p>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step"><span class="lt">נ</span><h3>כותבים שאלות</h3><p>לבד, או מקבלים טיוטה מ-AI בעזרת הנחיה מוכנה. חמישה סוגי שאלות: בחירה מרובה, נכון או לא נכון, תשובה קצרה, סידור ברצף והתאמה. לכל שאלה אפשר להוסיף הסבר ותמונה.</p></div>
+      <div class="step"><span class="lt">ג</span><h3>משתפים בקישור</h3><p>קישור וקוד QR לתלמידים להקרנה בכיתה, וקישור נפרד לעמיתים שרוצים עותק משלהם לעריכה.</p></div>
+      <div class="step"><span class="lt">ה</span><h3>משחקים ולומדים</h3><p>כל תשובה נכונה מדליקה נר. בסוף מקבלים ציון, ועוברים על הטעויות יחד עם ההסבר.</p></div>
+    </div>
+    <section class="comm" aria-labelledby="commH">
+      <h2 id="commH">בואו להיות חלק מהקהילה</h2>
+      <p>עוד רעיונות, כלים והשראה לשילוב AI בהוראה, ומקום לשתף את החידונים שיצרתם.</p>
+      <div class="cgrid">
+        <a class="cl" href="https://chat.whatsapp.com/LRYpWU937uF8WR7eBZISw1" target="_blank" rel="noopener"><span class="ci wa">WA</span><span><b>הוראה חכמה בעידן ה-AI</b><small>הקבוצה הסגורה: בינה מלאכותית בהוראה</small></span></a>
+        <a class="cl" href="https://chat.whatsapp.com/DjB1AfZrg8YDAWnFtm6Ie0" target="_blank" rel="noopener"><span class="ci wa">WA</span><span><b>הוראה חכמה בעידן ה-AI</b><small>הקבוצה הפתוחה: שאלות והתייעצויות</small></span></a>
+        <a class="cl" href="https://chat.whatsapp.com/CFXXUFvnaDQJzHRbqur7cp" target="_blank" rel="noopener"><span class="ci wa">WA</span><span><b>הקסם של קנבה עם דפנה</b><small>קהילת וואטסאפ: כל הקסמים של קנבה</small></span></a>
+        <a class="cl" href="https://www.facebook.com/groups/dafnarot" target="_blank" rel="noopener"><span class="ci fb">f</span><span><b>הוראה חכמה בעידן ה-AI</b><small>קבוצת הפייסבוק</small></span></a>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- PLAY -->
+<section class="view" id="v-play" hidden>
+  <div class="wrap">
+    <div class="ptop">
+      <button class="ib" id="pExit" type="button">יציאה</button>
+      <div class="pt" id="pTitle"></div>
+      <button class="ib" id="snd" type="button" aria-label="השתקת צלילים"></button>
+    </div>
+    <div class="candles" id="cRow" aria-label="התקדמות בחידון"></div>
+    <div class="stage" id="stage" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- EDITOR -->
+<section class="view" id="v-edit" hidden>
+  <div class="ebar"><div class="wrap">
+    <h2>עורך החידון</h2>
+    <button class="btn sm" type="button" id="ePrev">תצוגה מקדימה</button>
+    <button class="btn sm pri" type="button" id="eShare">שיתוף</button>
+    <a class="ib" href="#" id="eHome">לדף הבית</a>
+  </div></div>
+  <div class="wrap"><div class="ecol">
+    <div class="panel">
+      <h3>פרטי החידון</h3>
+      <p class="lead">השינויים נשמרים אוטומטית בדפדפן הזה. כשמסיימים, לוחצים "שיתוף" ומקבלים קישור.</p>
+      <label class="f">שם החידון<input type="text" id="eTitle" maxlength="120"></label>
+      <label class="f">משפט פתיחה לתלמידים<textarea id="eDesc" maxlength="400" rows="2"></textarea></label>
+      <div class="row">
+        <label class="chk">זמן לכל שאלה
+          <select id="eTimer" style="width:auto">
+            <option value="0">ללא הגבלה</option><option value="10">10 שניות</option><option value="15">15 שניות</option><option value="20">20 שניות</option><option value="30">30 שניות</option><option value="45">45 שניות</option><option value="60">דקה</option>
+          </select></label>
+        <label class="chk"><input type="checkbox" id="eShQ">ערבוב סדר השאלות</label>
+        <label class="chk"><input type="checkbox" id="eShA">ערבוב סדר התשובות</label>
+      </div>
+    </div>
+    <div class="panel aip">
+      <h3>יצירת שאלות בעזרת AI</h3>
+      <p class="lead">בוחרים נושא ושכבת גיל, מעתיקים הנחיה מוכנה ל-ChatGPT, ל-Claude או ל-Gemini, ומדביקים כאן את התשובה. השאלות נכנסות לעורך, ושם בודקים ומתקנים.</p>
+      <div class="tools" style="margin-top:12px"><button class="btn sm pp" type="button" id="eAi">יצירת שאלות בעזרת AI</button></div>
+    </div>
+    <div id="qList" class="ecol" style="padding:0"></div>
+    <div class="panel addp">
+      <h3>הוספת שאלה</h3>
+      <p class="lead">בחרו את סוג השאלה. אפשר להחליף סוג גם אחר כך, בתוך השאלה.</p>
+      <div class="types" id="addQ"></div>
+    </div>
+    <div class="panel">
+      <h3>גיבוי וחידון חדש</h3>
+      <p class="lead">שמרו את החידון כקובץ כדי לפתוח אותו במחשב אחר, או התחילו מחדש.</p>
+      <div class="tools" style="margin-top:12px">
+        <button class="btn sm" type="button" id="eSave">שמירה כקובץ</button>
+        <button class="btn sm" type="button" id="eLoad">פתיחת קובץ חידון</button>
+        <button class="btn sm" type="button" id="eNew">חידון חדש וריק</button>
+        <button class="btn sm" type="button" id="eSample">טעינת חידון החנוכה לדוגמה</button>
+        <input type="file" id="eFile" accept=".json,application/json" hidden>
+      </div>
+    </div>
+  </div></div>
+</section>
+</main>
+
+<footer><img src="logo.webp" alt="" width="40" height="40"><span>מתנה מתוך <b>מדליקים אור ביחד</b> · קהילת הוראה חכמה בעידן ה-AI</span></footer>
+
+<dialog id="dShare">
+  <h3>שיתוף החידון</h3>
+  <p class="lead">כל החידון שמור בתוך הקישור עצמו, כך שאין צורך בהרשמה. אם תשנו שאלות, צרו קישור חדש.</p>
+  <div class="sh">
+    <h4>קישור לתלמידים</h4>
+    <p>פותח את החידון ישר למשחק.</p>
+    <div class="lnk"><input type="text" id="lPlay" readonly aria-label="קישור לתלמידים"><button class="btn sm pri" type="button" data-copy="lPlay">העתקה</button></div>
+    <div id="qr"></div>
+    <div style="text-align:center;margin-top:8px"><button class="btn sm" type="button" id="qrBig">הגדלת הקוד להקרנה בכיתה</button></div>
+  </div>
+  <div class="sh">
+    <h4>קישור לעמיתים לשכפול</h4>
+    <p>פותח עותק של החידון בעורך, כדי שמורה אחר יוכל להתאים אותו לכיתה שלו.</p>
+    <div class="lnk"><input type="text" id="lEdit" readonly aria-label="קישור לעריכה"><button class="btn sm" type="button" data-copy="lEdit">העתקה</button></div>
+  </div>
+  <div class="dacts"><a class="btn sm" id="lOpen" target="_blank" rel="noopener">פתיחת החידון בלשונית חדשה</a><button class="btn sm" type="button" data-close>סגירה</button></div>
+</dialog>
+
+<dialog id="dAsk">
+  <h3 id="askT"></h3>
+  <p class="lead" id="askM"></p>
+  <div class="dacts"><button class="btn sm" type="button" data-close>ביטול</button><button class="btn sm pp" type="button" id="askOk">אישור</button></div>
+</dialog>
+
+<dialog id="dAi">
+  <h3>יצירת שאלות בעזרת AI</h3>
+  <p class="lead">שלושה צעדים, ובסופם השאלות מחכות לכם בעורך. ה-AI כותב טיוטה, ואתם בודקים שהיא מדויקת.</p>
+  <div class="ais">
+    <h4><span class="lt">נ</span>מה החידון?</h4>
+    <label class="f">נושא החידון<input type="text" id="aiTopic" maxlength="200" placeholder="למשל: מחזור המים, שברים פשוטים, מגילת אסתר"></label>
+    <div class="g2">
+      <label class="f">שכבת גיל<select id="aiGrade">
+        <option>כיתות א׳–ב׳</option><option>כיתות ג׳–ד׳</option><option selected>כיתות ה׳–ו׳</option><option>חטיבת ביניים</option><option>תיכון</option><option>מבוגרים</option>
+      </select></label>
+      <label class="f">מספר שאלות<select id="aiN"><option>5</option><option selected>8</option><option>10</option><option>12</option><option>15</option></select></label>
+    </div>
+    <div class="f" style="display:block;margin-top:12px;font-size:15px;color:var(--mut)">סוגי שאלות<div class="tcb" id="aiTypes"></div></div>
+    <label class="f">דגשים נוספים (לא חובה)<textarea id="aiNotes" rows="2" maxlength="600" placeholder="למשל: להתבסס על פרק 3 בספר, לשלב שאלות חישוב, להימנע ממונחים לועזיים"></textarea></label>
+  </div>
+  <div class="ais">
+    <h4><span class="lt">ג</span>מעתיקים את ההנחיה ל-AI</h4>
+    <p>פותחים צ'אט חדש בכלי ה-AI שאתם עובדים איתו, מדביקים ושולחים.</p>
+    <div class="tools" style="margin-top:10px"><button class="btn sm pri" type="button" id="aiCopy">העתקת ההנחיה</button><button class="btn sm" type="button" id="aiShow">הצגת ההנחיה</button></div>
+    <textarea id="aiPrompt" rows="8" readonly hidden style="margin-top:10px;font-size:13px"></textarea>
+  </div>
+  <div class="ais">
+    <h4><span class="lt">ה</span>מדביקים את התשובה</h4>
+    <p>מעתיקים את כל התשובה של ה-AI (גם אם יש בה טקסט מסביב) ומדביקים כאן.</p>
+    <textarea id="aiOut" rows="5" placeholder='{ "title": "...", "questions": [ ... ] }' style="margin-top:10px" aria-label="התשובה של ה-AI"></textarea>
+    <div class="aierr" id="aiErr" hidden></div>
+  </div>
+  <div class="dacts"><button class="btn sm" type="button" data-close>ביטול</button><button class="btn sm" type="button" id="aiAdd">הוספה לשאלות הקיימות</button><button class="btn sm pp" type="button" id="aiRep">טעינה כחידון חדש</button></div>
+</dialog>
+
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LET=['נ','ג','ה','פ'];
+const TIMERS=[0,10,15,20,30,45,60];
+const TYPES=[['mc','בחירה מרובה'],['tf','נכון / לא נכון'],['short','תשובה קצרה'],['order','סידור ברצף'],['match','התאמה']];
+const TNAME=Object.fromEntries(TYPES);
+const AMIN={mc:2,tf:0,short:1,order:3,match:0},AMAX={mc:4,tf:4,short:4,order:6,match:4};
+const MCOL=['#2fd4cf','#8f63f7','#f5c95c','#ff8fb1','#8be07a'];
+const SAMPLE={v:1,title:'חנוכה: חושבים לעומק',desc:'שמונה שאלות חשיבה על חנוכה, מהיסטוריה ועד חשבון. לכיתות ד׳–ו׳. כמה נרות תצליחו להדליק?',timer:0,shuffleQ:false,shuffleA:true,questions:[
+ {type:'mc',q:'המלך אנטיוכוס הרביעי אסר על היהודים לשמור שבת, לקיים ברית מילה וללמוד תורה. מה הייתה המטרה העיקרית של הגזירות?',answers:['לגרום ליהודים לוותר על מנהגיהם ולאמץ את התרבות היוונית','לגבות מהיהודים מסים גבוהים יותר','לגרש את היהודים מארץ ישראל','להכין את הצבא למלחמה במצרים'],correct:0,explain:'אנטיוכוס רצה לאחד את הממלכה סביב התרבות היוונית. הגזירות כוונו נגד מה שייחד את היהודים, כדי שיתייוונו.'},
+ {type:'tf',q:'החשמונאים מרדו בשלטון של העיר אתונה שביוון.',truth:false,explain:'השלטון בארץ ישראל היה בידי הממלכה הסלווקית, שמרכזה בסוריה. שליטיה היו ממוצא יווני-מקדוני ואימצו את התרבות היוונית, ולכן קוראים להם "היוונים".'},
+ {type:'short',q:'בכל ערב של חנוכה מדליקים נר אחד יותר מבערב הקודם, ובנוסף את השמש. כמה נרות צריך לקנות לכל החג, כולל השמש? (כתבו מספר)',answers:['44','ארבעים וארבעה','ארבעים וארבע'],explain:'1+2+3+4+5+6+7+8 = 36 נרות, ועוד שמש אחד בכל אחד משמונת הערבים: 36 + 8 = 44.'},
+ {type:'match',q:'התאימו כל מושג מסיפור החנוכה להסבר שלו.',pairs:[{a:'התייוונות',b:'אימוץ התרבות והמנהגים היווניים'},{a:'גזירות',b:'חוקים שאסרו על קיום מצוות'},{a:'מרד',b:'התקוממות נגד השלטון'},{a:'חנוכת המקדש',b:'טיהור המקדש וחידוש העבודה בו'},{a:'פך',b:'כד קטן'}],explain:'הבנת המושגים עוזרת לראות את שרשרת האירועים: ההתייוונות והגזירות הובילו למרד, והמרד הוביל לחנוכת המקדש.'},
+ {type:'order',q:'סדרו את האירועים האלה בתולדות עם ישראל לפי הסדר שבו קרו, מהמוקדם למאוחר.',answers:['חורבן בית המקדש הראשון','בניית בית המקדש השני','מרד החשמונאים','חורבן בית המקדש השני'],explain:'בית ראשון חרב בשנת 586 לפני הספירה, ובית שני נבנה כשבעים שנה אחר כך. מרד החשמונאים פרץ בשנת 167 לפני הספירה, ובית שני חרב בשנת 70 לספירה.'},
+ {type:'mc',q:'חנוכה מתחיל בכ"ה בכסלו. בשנה שבה יש בחודש כסלו 29 ימים, באיזה תאריך מדליקים את הנר השמיני?',answers:['ג\' בטבת','ב\' בטבת','ד\' בטבת','ל"ב בכסלו'],correct:0,explain:'כ"ה עד כ"ט בכסלו הם חמישה ימים. הנר השישי ב-א\' בטבת, השביעי ב-ב\' בטבת והשמיני ב-ג\' בטבת. בשנה שבה לכסלו 30 ימים, הנר השמיני יחול ב-ב\' בטבת.'},
+ {type:'tf',q:'סיפור חנוכה מופיע בתנ"ך.',truth:false,explain:'אירועי חנוכה קרו אחרי תקופת כתיבת התנ"ך. הסיפור מופיע בספרי המקבים ובתלמוד.'},
+ {type:'mc',q:'למה נהוג להציב את החנוכייה ליד החלון או בפתח הבית?',answers:['כדי לפרסם את הנס לכל מי שעובר ברחוב','כדי שהאור יחמם את הבית','כדי שהנרות לא יכבו ברוח','כי כך עמדה המנורה בבית המקדש'],correct:0,explain:'המנהג נקרא "פרסומי ניסא": מציבים את הנרות במקום שבו כל העוברים ושבים רואים אותם.'}
+]};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const blankPairs=()=>[{a:'',b:''},{a:'',b:''},{a:'',b:''}];
+const blankQ=(type='mc')=>({type,q:'',answers:Array(type==='short'?1:type==='order'?3:type==='mc'?4:0).fill(''),correct:0,truth:true,pairs:blankPairs(),explain:'',img:''});
+function fitAnswers(q){
+  q.answers=q.answers.slice(0,AMAX[q.type]);
+  while(q.answers.length<AMIN[q.type])q.answers.push('');
+  q.correct=Math.min(Math.max(0,q.correct|0),Math.max(0,q.answers.length-1));
+  if(!q.pairs||!q.pairs.length)q.pairs=blankPairs();
+  while(q.pairs.length<2)q.pairs.push({a:'',b:''});
+}
+function norm(o){
+  if(!o||!Array.isArray(o.questions))throw new Error('bad quiz');
+  const qs=o.questions.slice(0,60).map(x=>{
+    x=x||{};
+    const type=TNAME[x.type]?x.type:'mc';
+    const q={type,q:String(x.q??'').slice(0,400),img:String(x.img??'').slice(0,800),explain:String(x.explain??'').slice(0,500),
+      answers:(Array.isArray(x.answers)?x.answers:[]).slice(0,6).map(s=>String(s??'').slice(0,200)),
+      correct:parseInt(x.correct)||0,truth:x.truth===undefined?true:!!x.truth,
+      pairs:(Array.isArray(x.pairs)?x.pairs:[]).slice(0,5).map(p=>({a:String((p&&p.a)??'').slice(0,120),b:String((p&&p.b)??'').slice(0,120)}))};
+    fitAnswers(q);return q;
+  });
+  if(!qs.length)qs.push(blankQ());
+  return {v:1,title:String(o.title??'').slice(0,120),desc:String(o.desc??'').slice(0,400),timer:TIMERS.includes(+o.timer)?+o.timer:0,shuffleQ:!!o.shuffleQ,shuffleA:o.shuffleA!==false,questions:qs};
+}
+/* only the fields each type needs, so links stay short */
+function lean(d){return {v:1,title:d.title,desc:d.desc,timer:d.timer,shuffleQ:d.shuffleQ,shuffleA:d.shuffleA,questions:d.questions.map(q=>{
+  const o={type:q.type,q:q.q};if(q.explain)o.explain=q.explain;if(q.img)o.img=q.img;
+  if(q.type==='mc'){o.answers=q.answers;o.correct=q.correct}
+  else if(q.type==='tf')o.truth=q.truth;
+  else if(q.type==='match')o.pairs=q.pairs.filter(p=>p.a.trim()&&p.b.trim());
+  else o.answers=q.answers.filter(a=>a.trim());
+  return o})}}
+const fullPairs=q=>q.pairs.filter(p=>p.a.trim()&&p.b.trim());
+const problem=q=>{
+  if(!q.q.trim())return 'חסר נוסח לשאלה';
+  const f=q.answers.filter(a=>a.trim()).length;
+  if(q.type==='mc'){if(f<2)return 'צריך לפחות שתי תשובות';if(!(q.answers[q.correct]||'').trim())return 'התשובה שסומנה כנכונה ריקה'}
+  if(q.type==='short'&&f<1)return 'צריך לפחות תשובה אחת שתתקבל';
+  if(q.type==='order'&&f<3)return 'צריך לפחות שלושה פריטים לסידור';
+  if(q.type==='match'&&fullPairs(q).length<2)return 'צריך לפחות שני זוגות מלאים';
+  return '';
+};
+const okImg=u=>/^https?:\/\//i.test(u||'');
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* forgiving comparison for typed answers: no niqqud, punctuation, case or extra spaces */
+const nrm=s=>String(s||'').normalize('NFC').replace(/[֑-ׇ]/g,'').replace(/[\s"'`׳״.,!?;:()\-־–]+/g,' ').trim().toLowerCase();
+
+/* link packing: JSON -> deflate -> base64url */
+const b64u=u8=>{let s='';for(let i=0;i<u8.length;i++)s+=String.fromCharCode(u8[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const unb64u=str=>{str=str.replace(/-/g,'+').replace(/_/g,'/');while(str.length%4)str+='=';const b=atob(str);return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function pack(obj){
+  const bytes=new TextEncoder().encode(JSON.stringify(obj));
+  if('CompressionStream' in window){try{const buf=await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();return 'z'+b64u(new Uint8Array(buf))}catch(e){}}
+  return 'b'+b64u(bytes);
+}
+async function unpack(code){
+  let bytes=unb64u(decodeURIComponent(code.slice(1)));
+  if(code[0]==='z')bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+/* ui helpers */
+let tT;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),Math.max(2600,m.length*65))}
+function ask(title,msg,okLabel){return new Promise(res=>{const d=$('#dAsk');$('#askT').textContent=title;$('#askM').textContent=msg;$('#askOk').textContent=okLabel||'אישור';d.returnValue='';const done=()=>{d.removeEventListener('close',done);res(d.returnValue==='ok')};d.addEventListener('close',done);d.showModal()})}
+$('#askOk').addEventListener('click',()=>$('#dAsk').close('ok'));
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
+function show(v){['home','play','edit'].forEach(n=>$('#v-'+n).hidden=n!==v);window.scrollTo(0,0)}
+
+/* sky */
+{const sky=$('#sky');let h='';for(let i=0;i<70;i++){const s=(Math.random()*2.4+1).toFixed(1);h+=`<i style="left:${(Math.random()*100).toFixed(2)}%;top:${(Math.random()*100).toFixed(2)}%;width:${s}px;height:${s}px;animation-delay:${(Math.random()*3).toFixed(2)}s;animation-duration:${(2+Math.random()*3).toFixed(2)}s"></i>`}sky.innerHTML=h}
+
+/* sound */
+let AC=null,mute=!!store.get('quiz-mute');
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/>';
+function drawSnd(){$('#snd').innerHTML=SPK+(mute?'<path d="m22 9-6 6M16 9l6 6"/></svg>':'<path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>');$('#snd').setAttribute('aria-label',mute?'הפעלת צלילים':'השתקת צלילים')}
+$('#snd').addEventListener('click',()=>{mute=!mute;store.set('quiz-mute',mute);drawSnd()});drawSnd();
+function tone(seq){if(mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t0=AC.currentTime+.01;seq.forEach(([f,d,at])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t0+at);g.gain.exponentialRampToValueAtTime(.16,t0+at+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+at+d);o.connect(g);g.connect(AC.destination);o.start(t0+at);o.stop(t0+at+d+.05)})}catch(e){}}
+
+/* ---------- PLAY ---------- */
+let P=null,timerId=0;
+function build(q,shA){
+  const it={type:q.type,q:q.q,img:q.img,explain:q.explain};
+  if(q.type==='mc'){const ans=q.answers.map((t,k)=>({t,k})).filter(a=>a.t.trim());if(shA)shuffle(ans);it.ans=ans;it.right=ans.findIndex(a=>a.k===q.correct);it.correctText=q.answers[q.correct]}
+  else if(q.type==='tf'){it.ans=[{t:'נכון'},{t:'לא נכון'}];it.right=q.truth?0:1;it.correctText=q.truth?'נכון':'לא נכון'}
+  else if(q.type==='short'){it.accepted=q.answers.filter(a=>a.trim());it.correctText=it.accepted[0]}
+  else if(q.type==='order'){it.items=q.answers.filter(a=>a.trim());it.cur=it.items.map((_,k)=>k);do shuffle(it.cur);while(it.cur.every((v,k)=>v===k));it.correctText=it.items.join(' ← ')}
+  else{it.pairs=fullPairs(q);it.rOrder=shuffle(it.pairs.map((_,k)=>k));it.sel={};it.act=null;it.correctText=it.pairs.map(p=>p.a+' – '+p.b).join(' · ')}
+  return it;
+}
+function startPlay(quiz,opt){
+  const valid=quiz.questions.filter(q=>!problem(q));
+  if(!valid.length){toast('אין עדיין שאלה שלמה בחידון');return false}
+  const items=valid.map(q=>build(q,quiz.shuffleA));
+  if(quiz.shuffleQ)shuffle(items);
+  P={quiz,items,i:-1,score:0,res:[],opt:opt||{},answered:false};
+  $('#pTitle').textContent=quiz.title||'חידון';
+  $('#pExit').hidden=!!P.opt.shared;
+  $('#pExit').textContent=P.opt.preview?'חזרה לעריכה':'יציאה';
+  show('play');drawCandles();intro();
+  return true;
+}
+const CC=[['#7ff5f0','#14989b'],['#c3a6ff','#6a3fe0'],['#ff9ec4','#d6336c'],['#ffc078','#e8590c'],['#b2f27a','#5c9e1f'],['#8fd0ff','#1c7ed6'],['#ffe680','#d9a400'],['#ff9f8f','#e03131'],['#f5a3f0','#ae3ec9'],['#9ff5c8','#20a46b']];
+function drawCandles(){$('#cRow').innerHTML=P.items.map((_,k)=>{const r=P.res[k];const c=r===true?'lit':r===false?'miss':k===P.i?'now':'';const [c1,c2]=CC[k%CC.length];return `<i class="c ${c}" style="--c1:${c1};--c2:${c2}"><b></b></i>`}).join('')}
+function intro(){
+  const n=P.items.length,t=P.quiz.timer,kinds=new Set(P.items.map(x=>x.type)).size;
+  $('#stage').innerHTML=`<div class="intro"><h2>${esc(P.quiz.title||'חידון')}</h2>${P.quiz.desc?`<p>${esc(P.quiz.desc)}</p>`:''}
+  <ul class="meta"><li>${n===1?'שאלה אחת':n+' שאלות'}</li>${kinds>1?`<li>${kinds} סוגי שאלות</li>`:''}<li>${t?t+' שניות לכל שאלה':'ללא הגבלת זמן'}</li></ul>
+  <button class="btn pri" type="button" id="go">מתחילים!</button></div>`;
+  $('#go').addEventListener('click',next);$('#go').focus();
+}
+const lcText=s=>s===1?'תשובה נכונה אחת':s+' תשובות נכונות';
+function next(){
+  clearTimeout(timerId);P.i++;P.answered=false;drawCandles();
+  if(P.i>=P.items.length)return results();
+  const it=P.items[P.i],t=P.quiz.timer;
+  let body='';
+  if(it.type==='mc'||it.type==='tf')body=`<div class="answers ${it.type}">${it.ans.map((a,j)=>`<button class="ans" type="button" data-j="${j}"><span class="let">${it.type==='tf'?(j?'✗':'✓'):LET[j]}</span><span>${esc(a.t)}</span></button>`).join('')}</div>`;
+  else if(it.type==='short')body=`<form class="short" id="sf" autocomplete="off"><input type="text" id="sIn" placeholder="הקלידו כאן את התשובה" aria-label="התשובה שלכם" maxlength="200"><button class="btn pri" type="submit">בדיקה</button></form>`;
+  else if(it.type==='order')body=`<ol class="olist" id="ol"></ol><p class="hint">הזיזו את הפריטים בחצים עד שהסדר נכון, מלמעלה למטה.</p><button class="btn pri" type="button" id="chk">בדיקה</button>`;
+  else body=`<div class="mgrid" id="mg"></div><p class="hint">לחצו על פריט בעמודה הימנית, ואז על ההתאמה שלו בעמודה השמאלית.</p><button class="btn pri" type="button" id="chk" disabled>בדיקה</button>`;
+  $('#stage').innerHTML=`<div class="qcard"><div class="qnum"><span>שאלה ${P.i+1} מתוך ${P.items.length} · <span class="qtype">${TNAME[it.type]}</span></span><span id="lc">${lcText(P.score)}</span></div>
+  ${t?`<div class="tbar"><span style="animation-duration:${t}s"></span></div>`:''}
+  <h2 class="qtext">${esc(it.q)}</h2>${okImg(it.img)?`<img class="qimg" src="${esc(it.img)}" alt="">`:''}
+  ${body}<div id="fb"></div></div>`;
+  const im=$('#stage .qimg');if(im)im.addEventListener('error',()=>im.remove());
+  if(it.type==='mc'||it.type==='tf')$('#stage').querySelectorAll('.ans').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.j)));
+  else if(it.type==='short'){$('#sf').addEventListener('submit',e=>{e.preventDefault();checkShort(false)});$('#sIn').focus({preventScroll:true})}
+  else if(it.type==='order'){drawOrder();$('#ol').addEventListener('click',moveOrder);$('#chk').addEventListener('click',()=>checkOrder())}
+  else{drawMatch();$('#mg').addEventListener('click',tapMatch);$('#chk').addEventListener('click',()=>checkMatch())}
+  if(t)timerId=setTimeout(timeUp,t*1000);
+}
+function timeUp(){
+  const it=P.items[P.i];if(P.answered)return;
+  if(it.type==='mc'||it.type==='tf')pick(-1);else if(it.type==='short')checkShort(true);else if(it.type==='order')checkOrder(true);else checkMatch(true);
+}
+function pick(j){
+  if(P.answered)return;const it=P.items[P.i];
+  $('#stage').querySelectorAll('.ans').forEach((b,k)=>{b.disabled=true;b.classList.add(k===it.right?'right':k===j?'wrong':'dim')});
+  finish(j===it.right,j>=0?it.ans[j].t:'(הזמן נגמר)',j<0);
+}
+function checkShort(timeout){
+  if(P.answered)return;const it=P.items[P.i],inp=$('#sIn'),v=inp.value;
+  if(!timeout&&!v.trim()){toast('הקלידו תשובה ואז לחצו בדיקה');inp.focus();return}
+  const ok=!!v.trim()&&it.accepted.some(a=>nrm(a)===nrm(v));
+  inp.disabled=true;inp.classList.add(ok?'ok':'no');$('#sf button').disabled=true;
+  finish(ok,v.trim()||'(הזמן נגמר)',timeout&&!v.trim());
+}
+function drawOrder(moved){
+  const it=P.items[P.i],n=it.cur.length;
+  $('#ol').innerHTML=it.cur.map((k,pos)=>`<li class="oi${pos===moved?' moved':''}" data-pos="${pos}"><span class="on">${pos+1}</span><span class="ot">${esc(it.items[k])}</span><span class="ob">
+   <button class="ib" type="button" data-mv="-1" aria-label="הזזה למעלה" ${pos===0||P.answered?'disabled':''}>▲</button><button class="ib" type="button" data-mv="1" aria-label="הזזה למטה" ${pos===n-1||P.answered?'disabled':''}>▼</button></span></li>`).join('');
+}
+function moveOrder(e){
+  const b=e.target.closest('[data-mv]');if(!b||P.answered)return;
+  const it=P.items[P.i],pos=+b.closest('.oi').dataset.pos,to=pos+(+b.dataset.mv);
+  if(to<0||to>=it.cur.length)return;
+  [it.cur[pos],it.cur[to]]=[it.cur[to],it.cur[pos]];drawOrder(to);
+  const nb=$(`#ol .oi[data-pos="${to}"] [data-mv="${b.dataset.mv}"]`);(nb&&!nb.disabled?nb:$(`#ol .oi[data-pos="${to}"] .ib:not(:disabled)`)).focus();
+}
+function checkOrder(timeout){
+  if(P.answered)return;const it=P.items[P.i];
+  const ok=it.cur.every((k,pos)=>k===pos);
+  P.answered=true;drawOrder();P.answered=false;
+  $('#ol').querySelectorAll('.oi').forEach((li,pos)=>li.classList.add(it.cur[pos]===pos?'ok':'no'));
+  $('#chk').hidden=true;
+  finish(ok,it.cur.map(k=>it.items[k]).join(' ← '),false,timeout);
+}
+function drawMatch(){
+  const it=P.items[P.i],done=P.answered,owner={};
+  Object.entries(it.sel).forEach(([l,r])=>owner[r]=+l);
+  const badge=i=>`<span class="bd" style="background:${MCOL[i%MCOL.length]};color:#0b1030">${i+1}</span>`;
+  $('#mg').innerHTML=`<div class="mcol"><h4>פריט</h4>${it.pairs.map((p,i)=>`<button class="mb${it.act===i?' act':''}${done?(it.sel[i]===i?' ok':' no'):''}" type="button" data-l="${i}" ${done?'disabled':''} aria-pressed="${it.act===i}">${it.sel[i]!=null||it.act===i?badge(i):`<span class="bd">${i+1}</span>`}<span>${esc(p.a)}</span></button>`).join('')}</div>
+  <div class="mcol"><h4>התאמה</h4>${it.rOrder.map(r=>`<button class="mb" type="button" data-r="${r}" ${done?'disabled':''}>${owner[r]!=null?badge(owner[r]):'<span class="bd">?</span>'}<span>${esc(it.pairs[r].b)}</span></button>`).join('')}</div>`;
+  if($('#chk'))$('#chk').disabled=Object.keys(it.sel).length<it.pairs.length;
+}
+function tapMatch(e){
+  const b=e.target.closest('.mb');if(!b||P.answered)return;const it=P.items[P.i];
+  if(b.dataset.l!=null){const l=+b.dataset.l;it.act=it.act===l?null:l;drawMatch();$(`#mg [data-l="${l}"]`).focus();return}
+  const r=+b.dataset.r;
+  if(it.act==null){
+    const firstFree=it.pairs.findIndex((_,i)=>it.sel[i]==null);
+    if(firstFree<0){toast('לחצו קודם על פריט בעמודה הימנית');return}
+    it.act=firstFree;
+  }
+  Object.keys(it.sel).forEach(k=>{if(it.sel[k]===r)delete it.sel[k]});
+  it.sel[it.act]=r;
+  const nextFree=it.pairs.findIndex((_,i)=>it.sel[i]==null);
+  it.act=nextFree<0?null:nextFree;
+  drawMatch();
+  if(nextFree<0)$('#chk').focus();
+}
+function checkMatch(timeout){
+  if(P.answered)return;const it=P.items[P.i];
+  const ok=it.pairs.every((_,i)=>it.sel[i]===i);
+  P.answered=true;it.act=null;drawMatch();P.answered=false;
+  $('#chk').hidden=true;
+  finish(ok,it.pairs.map((p,i)=>p.a+' – '+(it.sel[i]!=null?it.pairs[it.sel[i]].b:'?')).join(' · '),false,timeout);
+}
+function finish(ok,picked,timedOut,timeout){
+  if(P.answered)return;P.answered=true;clearTimeout(timerId);
+  const it=P.items[P.i];
+  P.res[P.i]=ok;if(ok)P.score++;
+  $('#lc').textContent=lcText(P.score);
+  const bar=$('#stage .tbar span');if(bar)bar.style.animationPlayState='paused';
+  if(!ok)it.picked=picked;
+  tone(ok?[[660,.16,0],[880,.16,.11],[1320,.32,.22]]:[[330,.22,0],[247,.34,.14]]);
+  drawCandles();
+  let right='';
+  if(!ok){
+    if(it.type==='order')right=`<p>הסדר הנכון:</p><ol class="fbl">${it.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`;
+    else if(it.type==='match')right=`<p>ההתאמות הנכונות:</p><ul class="fbl">${it.pairs.map(p=>`<li><b>${esc(p.a)}</b> – ${esc(p.b)}</li>`).join('')}</ul>`;
+    else if(it.type==='short')right=`<p>תשובה נכונה: <b>${esc(it.correctText)}</b></p>`;
+    else right=`<p>התשובה הנכונה: <b>${esc(it.correctText)}</b></p>`;
+  }
+  const last=P.i===P.items.length-1;
+  const fb=$('#fb');fb.className='fb '+(ok?'ok':'no');
+  fb.innerHTML=`<h3>${ok?'נכון!':timedOut||timeout?'הזמן נגמר':it.type==='order'||it.type==='match'?'כמעט! לא הכול במקום':'לא בדיוק'}</h3>${right}${it.explain?`<p>${esc(it.explain)}</p>`:''}<button class="btn pri" type="button" id="nx">${last?'לתוצאות':'לשאלה הבאה'}</button>`;
+  $('#nx').addEventListener('click',next);$('#nx').focus({preventScroll:true});
+  fb.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function results(){
+  const n=P.items.length,s=P.score,p=s/n;
+  const msg=p===1?'ביצוע מושלם! כל הכבוד.':p>=.75?'מצוין! כמעט מושלם.':p>=.5?'יפה מאוד, אתם בכיוון הנכון.':'זו התחלה. ננסה שוב?';
+  if(p>=.75)tone([[523,.14,0],[659,.14,.12],[784,.14,.24],[1047,.4,.36]]);
+  const miss=P.items.filter((_,k)=>!P.res[k]);
+  $('#stage').innerHTML=`<div class="res"><div class="big">${s}<small> / ${n}</small></div><h2>${msg}</h2><p class="hint">עניתם נכון על ${s===1?'שאלה אחת':s+' שאלות'} מתוך ${n}</p>
+  <div class="acts"><button class="btn pri" type="button" id="again">משחקים שוב</button>${P.opt.preview?'<button class="btn" type="button" id="toEd">חזרה לעריכה</button>':'<a class="btn" href="#edit">צרו חידון משלכם</a>'}</div>
+  ${miss.length?`<div class="review"><h3>עוברים על הטעויות</h3>${miss.map(it=>`<div class="rv"><b>${esc(it.q)}</b><p>התשובה שלכם: <b>${esc(it.picked)}</b></p><p>התשובה הנכונה: <b>${esc(it.correctText)}</b></p>${it.explain?`<p>${esc(it.explain)}</p>`:''}</div>`).join('')}</div>`:''}</div>`;
+  $('#again').addEventListener('click',()=>startPlay(P.quiz,P.opt));
+  const te=$('#toEd');if(te)te.addEventListener('click',openEditor);
+}
+$('#pExit').addEventListener('click',()=>{clearTimeout(timerId);if(P&&P.opt.preview)openEditor();else goHome()});
+document.addEventListener('keydown',e=>{
+  if($('#v-play').hidden||!P||document.querySelector('dialog[open]')||/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  const it=P.items[P.i];
+  if(/^[1-4]$/.test(e.key)&&it&&!P.answered&&(it.type==='mc'||it.type==='tf')){const j=+e.key-1;if(j<it.ans.length)pick(j)}
+});
+
+/* ---------- EDITOR ---------- */
+let draft=null;
+try{const d=store.get('quiz-draft');if(d)draft=norm(d)}catch(e){}
+const hadDraft=!!draft;
+if(!draft)draft=norm(clone(SAMPLE));
+const save=()=>store.set('quiz-draft',draft);
+const qList=$('#qList');
+const PH={mc:'למשל: מהי בירת צרפת?',tf:'כתבו היגד. למשל: המים רותחים ב-100 מעלות בגובה פני הים.',short:'למשל: מהי בירת צרפת?',order:'למשל: סדרו את שלבי מחזור המים לפי הסדר.',match:'למשל: התאימו כל מדינה לבירה שלה.'};
+function renderSettings(){$('#eTitle').value=draft.title;$('#eDesc').value=draft.desc;$('#eTimer').value=String(draft.timer);$('#eShQ').checked=draft.shuffleQ;$('#eShA').checked=draft.shuffleA}
+function bodyHTML(q,i){
+  const del=(j,min,act='delA')=>q[act==='delP'?'pairs':'answers'].length>min?`<button class="ib" type="button" data-act="${act}" data-j="${j}" aria-label="מחיקת שורה">✕</button>`:'';
+  if(q.type==='mc')return `<div class="alist">${q.answers.map((a,j)=>`<div class="arow"><label class="rc" title="סימון כתשובה הנכונה"><input type="radio" name="c${i}" data-f="correct" value="${j}" ${q.correct===j?'checked':''} aria-label="תשובה ${LET[j]} נכונה"><span class="let">${LET[j]}</span></label>
+    <input type="text" data-f="a" data-j="${j}" maxlength="200" value="${esc(a)}" placeholder="${j===0?'תשובה':'תשובה נוספת'}" aria-label="תשובה ${LET[j]}">${del(j,2)}</div>`).join('')}</div>
+    <p class="ahint">לחצו על האות של התשובה הנכונה כדי לסמן אותה.</p>${q.answers.length<4?'<button class="btn sm" type="button" data-act="addA" style="margin-top:8px">הוספת תשובה</button>':''}`;
+  if(q.type==='tf')return `<div class="tfrow"><span>ההיגד הזה:</span><label class="chk"><input type="radio" name="t${i}" data-f="truth" value="1" ${q.truth?'checked':''}>נכון</label><label class="chk"><input type="radio" name="t${i}" data-f="truth" value="0" ${q.truth?'':'checked'}>לא נכון</label></div>`;
+  if(q.type==='short')return `<div class="alist">${q.answers.map((a,j)=>`<div class="arow"><span class="nb">${j+1}</span><input type="text" data-f="a" data-j="${j}" maxlength="200" value="${esc(a)}" placeholder="${j===0?'התשובה הנכונה':'ניסוח נוסף שיתקבל'}" aria-label="תשובה מתקבלת ${j+1}">${del(j,1)}</div>`).join('')}</div>
+    <p class="ahint">התלמידים יקלידו תשובה. כל אחד מהניסוחים כאן יתקבל, בלי הבדל בניקוד, בסימני פיסוק או ברווחים.</p>${q.answers.length<4?'<button class="btn sm" type="button" data-act="addA" style="margin-top:8px">הוספת ניסוח נוסף</button>':''}`;
+  if(q.type==='order')return `<div class="alist">${q.answers.map((a,j)=>`<div class="arow"><span class="nb">${j+1}</span><input type="text" data-f="a" data-j="${j}" maxlength="200" value="${esc(a)}" placeholder="${j===0?'מה בא ראשון':'מה בא אחר כך'}" aria-label="פריט ${j+1}">${del(j,3)}</div>`).join('')}</div>
+    <p class="ahint">כתבו את הפריטים בסדר הנכון. התלמידים יקבלו אותם מעורבבים ויסדרו אותם.</p>${q.answers.length<6?'<button class="btn sm" type="button" data-act="addA" style="margin-top:8px">הוספת פריט</button>':''}`;
+  return `<div class="alist">${q.pairs.map((p,j)=>`<div class="prow"><span class="nb">${j+1}</span><input type="text" data-f="pa" data-j="${j}" maxlength="120" value="${esc(p.a)}" placeholder="פריט" aria-label="פריט ${j+1}"><span class="lk">↔</span><input type="text" data-f="pb" data-j="${j}" maxlength="120" value="${esc(p.b)}" placeholder="ההתאמה שלו" aria-label="התאמה ${j+1}">${del(j,2,'delP')}</div>`).join('')}</div>
+    <p class="ahint">כתבו כל זוג באותה שורה. התלמידים יקבלו את עמודת ההתאמות מעורבבת.</p>${q.pairs.length<5?'<button class="btn sm" type="button" data-act="addP" style="margin-top:8px">הוספת זוג</button>':''}`;
+}
+function qHTML(q,i){
+  const n=draft.questions.length,pr=problem(q);
+  return `<article class="panel qed${pr?' bad':''}" data-i="${i}"><header><span class="qn">שאלה ${i+1}</span>
+  <button class="ib" type="button" data-act="up" aria-label="הזזה למעלה" ${i===0?'disabled':''}>▲</button>
+  <button class="ib" type="button" data-act="down" aria-label="הזזה למטה" ${i===n-1?'disabled':''}>▼</button>
+  <button class="ib" type="button" data-act="dup">שכפול</button><button class="ib" type="button" data-act="del">מחיקה</button></header>
+  <div class="types" role="group" aria-label="סוג השאלה">${TYPES.map(([k,l])=>`<button type="button" class="tchip${q.type===k?' on':''}" data-act="type" data-type="${k}" aria-pressed="${q.type===k}">${l}</button>`).join('')}</div>
+  <label class="f">${q.type==='tf'?'ההיגד':'השאלה'}<textarea data-f="q" rows="2" maxlength="400" placeholder="${esc(PH[q.type])}">${esc(q.q)}</textarea></label>
+  ${bodyHTML(q,i)}
+  <details ${q.explain||q.img?'open':''}><summary>הסבר ותמונה (רשות)</summary>
+    <label class="f">הסבר שיופיע אחרי שעונים<textarea data-f="explain" rows="2" maxlength="500">${esc(q.explain)}</textarea></label>
+    <label class="f">קישור לתמונה (כתובת שמתחילה ב-https)<input type="url" data-f="img" value="${esc(q.img)}" placeholder="https://..." style="direction:ltr;text-align:left"></label>
+  </details>
+  <p class="warn">${esc(pr)}</p></article>`;
+}
+function renderQs(){qList.innerHTML=draft.questions.map(qHTML).join('')}
+function openEditor(){clearTimeout(timerId);show('edit');renderSettings();renderQs()}
+function updWarn(card,q){const pr=problem(q);card.classList.toggle('bad',!!pr);card.querySelector('.warn').textContent=pr}
+$('#addQ').innerHTML=TYPES.map(([k,l])=>`<button type="button" class="tchip" data-add="${k}">${l}</button>`).join('');
+$('#eTitle').addEventListener('input',e=>{draft.title=e.target.value;save()});
+$('#eDesc').addEventListener('input',e=>{draft.desc=e.target.value;save()});
+$('#eTimer').addEventListener('change',e=>{draft.timer=+e.target.value;save()});
+$('#eShQ').addEventListener('change',e=>{draft.shuffleQ=e.target.checked;save()});
+$('#eShA').addEventListener('change',e=>{draft.shuffleA=e.target.checked;save()});
+qList.addEventListener('input',e=>{
+  const t=e.target,card=t.closest('.qed');if(!card)return;
+  const q=draft.questions[+card.dataset.i],f=t.dataset.f,j=+t.dataset.j;
+  if(f==='q')q.q=t.value;else if(f==='a')q.answers[j]=t.value;else if(f==='pa')q.pairs[j].a=t.value;else if(f==='pb')q.pairs[j].b=t.value;
+  else if(f==='explain')q.explain=t.value;else if(f==='img')q.img=t.value.trim();else if(f==='correct')q.correct=+t.value;else if(f==='truth')q.truth=t.value==='1';
+  updWarn(card,q);save();
+});
+qList.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const i=+b.closest('.qed').dataset.i,qs=draft.questions,q=qs[i],act=b.dataset.act;
+  if(act==='up'&&i>0)[qs[i-1],qs[i]]=[qs[i],qs[i-1]];
+  else if(act==='down'&&i<qs.length-1)[qs[i+1],qs[i]]=[qs[i],qs[i+1]];
+  else if(act==='dup')qs.splice(i+1,0,clone(q));
+  else if(act==='del'){
+    if(q.q.trim()&&!(await ask('למחוק את השאלה?','"'+q.q.slice(0,80)+'"','מחיקה')))return;
+    qs.splice(i,1);if(!qs.length)qs.push(blankQ());
+  }
+  else if(act==='type'){if(q.type===b.dataset.type)return;q.type=b.dataset.type;fitAnswers(q)}
+  else if(act==='addA'&&q.answers.length<AMAX[q.type])q.answers.push('');
+  else if(act==='delA'&&q.answers.length>AMIN[q.type]){const j=+b.dataset.j;q.answers.splice(j,1);if(q.correct===j)q.correct=0;else if(q.correct>j)q.correct--}
+  else if(act==='addP'&&q.pairs.length<5)q.pairs.push({a:'',b:''});
+  else if(act==='delP'&&q.pairs.length>2)q.pairs.splice(+b.dataset.j,1);
+  else return;
+  save();renderQs();
+  const focusI=act==='dup'||act==='down'?i+1:act==='up'?i-1:i;
+  const card=qList.querySelector(`.qed[data-i="${Math.min(focusI,qs.length-1)}"]`);
+  if(!card||act==='del')return;
+  if(act==='type'){const c=card.querySelector('.tchip.on');if(c)c.focus({preventScroll:true});return}
+  if(act==='addA'||act==='addP'){const ins=card.querySelectorAll(act==='addP'?'[data-f="pa"]':'[data-f="a"]');if(ins.length)ins[ins.length-1].focus();return}
+  if(act==='delA'||act==='delP'){const x=card.querySelector('.alist input[type=text]');if(x)x.focus({preventScroll:true});return}
+  const btn=card.querySelector(`[data-act="${act}"]`);if(btn&&!btn.disabled)btn.focus({preventScroll:true});
+  card.scrollIntoView({behavior:'smooth',block:'center'});
+});
+$('#addQ').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;draft.questions.push(blankQ(b.dataset.add));save();renderQs();const c=qList.lastElementChild;c.scrollIntoView({behavior:'smooth',block:'center'});c.querySelector('textarea').focus({preventScroll:true})});
+$('#ePrev').addEventListener('click',()=>startPlay(draft,{preview:true}));
+$('#eHome').addEventListener('click',e=>{e.preventDefault();goHome()});
+$('#eNew').addEventListener('click',async()=>{if(!(await ask('להתחיל חידון חדש?','החידון הנוכחי יימחק מהעורך. כדאי לשמור אותו קודם כקובץ.','התחלה מחדש')))return;draft={v:1,title:'',desc:'',timer:0,shuffleQ:false,shuffleA:true,questions:[blankQ()]};save();openEditor();$('#eTitle').focus()});
+$('#eSample').addEventListener('click',async()=>{if(!(await ask('לטעון את חידון החנוכה?','החידון הנוכחי יוחלף בחידון הדוגמה.','טעינה')))return;draft=norm(clone(SAMPLE));save();openEditor();toast('חידון החנוכה נטען')});
+$('#eSave').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(draft,null,2)],{type:'application/json'}));a.download=(draft.title.trim()||'חידון').replace(/[\\/:*?"<>|]/g,'')+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('הקובץ נשמר בתיקיית ההורדות')});
+$('#eLoad').addEventListener('click',()=>$('#eFile').click());
+$('#eFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{draft=norm(JSON.parse(await f.text()));save();openEditor();toast('החידון נטען מהקובץ')}catch(err){toast('לא הצלחנו לקרוא את הקובץ')}});
+
+/* share */
+$('#eShare').addEventListener('click',async()=>{
+  const bad=draft.questions.filter(problem).length,good=draft.questions.length-bad;
+  if(!good){toast('הוסיפו לפחות שאלה אחת שלמה');return}
+  const code=await pack(lean(draft)),base=location.href.split('#')[0];
+  const lp=base+'#play:'+code,le=base+'#edit:'+code;
+  $('#lPlay').value=lp;$('#lEdit').value=le;$('#lOpen').href=lp;
+  const qr=$('#qr');qr.innerHTML='';
+  if(window.QRCode){try{new QRCode(qr,{text:lp,width:240,height:240,colorDark:'#0b1030',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.L})}catch(err){qr.textContent='החידון ארוך מדי לקוד QR. שתפו את הקישור עצמו.'}}
+  $('#qrBig').hidden=!qr.firstChild||!window.QRCode;
+  $('#dShare').classList.remove('big');$('#qrBig').textContent='הגדלת הקוד להקרנה בכיתה';
+  $('#dShare').showModal();
+  if(bad)toast(bad===1?'שאלה אחת לא שלמה ולא תופיע בחידון':bad+' שאלות לא שלמות ולא יופיעו בחידון');
+});
+$('#qrBig').addEventListener('click',()=>{const d=$('#dShare'),on=d.classList.toggle('big');$('#qrBig').textContent=on?'חזרה לקישורים':'הגדלת הקוד להקרנה בכיתה'});
+$('#dShare').addEventListener('close',()=>$('#dShare').classList.remove('big'));
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+  const inp=$('#'+b.dataset.copy);let ok=false;
+  try{await navigator.clipboard.writeText(inp.value);ok=true}catch(e){inp.select();try{ok=document.execCommand('copy')}catch(e2){}}
+  toast(ok?'הקישור הועתק':'סמנו את הקישור והעתיקו ידנית');
+}));
+
+/* ---------- AI HELPER ---------- */
+const AIFMT={
+ mc:'בחירה מרובה: {"type":"mc","q":"השאלה","answers":["התשובה הנכונה","מסיח","מסיח","מסיח"],"explain":"הסבר"}\n  4 תשובות. התשובה הנכונה תמיד ראשונה ברשימה (החידון מערבב את הסדר). המסיחים סבירים, באורך דומה לתשובה הנכונה.',
+ tf:'נכון / לא נכון: {"type":"tf","q":"היגד","truth":true,"explain":"הסבר"}\n  היגד אחד ברור. truth הוא true או false. לשלב היגדים נכונים ושגויים, ורצוי שהשגויים ייבנו על טעויות נפוצות.',
+ short:'תשובה קצרה: {"type":"short","q":"השאלה","answers":["תשובה","ניסוח נוסף"],"explain":"הסבר"}\n  התשובה היא מספר או מילה-שתיים, עם עד 4 ניסוחים מקובלים (למשל ספרות וגם מילים).',
+ order:'סידור ברצף: {"type":"order","q":"הנחיה","answers":["ראשון","שני","שלישי","רביעי"],"explain":"הסבר"}\n  3–6 פריטים קצרים, כתובים בסדר הנכון (החידון מערבב). רק רצף שיש לו סדר חד-משמעי.',
+ match:'התאמה: {"type":"match","q":"הנחיה","pairs":[{"a":"מושג","b":"הסבר קצר"}],"explain":"הסבר"}\n  3–5 זוגות. כל צד עד כ-60 תווים. כל התאמה חד-משמעית.'
+};
+$('#aiTypes').innerHTML=TYPES.map(([k,n])=>`<label class="chk"><input type="checkbox" value="${k}" checked>${n}</label>`).join('');
+function aiPrompt(){
+  const topic=$('#aiTopic').value.trim(),grade=$('#aiGrade').value,n=$('#aiN').value,notes=$('#aiNotes').value.trim();
+  let ty=[...document.querySelectorAll('#aiTypes input:checked')].map(i=>i.value);if(!ty.length)ty=TYPES.map(t=>t[0]);
+  return `אתה מורה ותיק ומומחה בכתיבת שאלות הערכה. כתוב חידון בעברית.
+
+נושא: ${topic}
+קהל יעד: ${grade}
+מספר שאלות: ${n}
+סוגי שאלות: ${ty.map(t=>TNAME[t]).join(', ')}${ty.length>1?' (לגוון, כל סוג לפחות פעם אחת)':''}
+${notes?'דגשים: '+notes+'\n':''}
+דרישות תוכן:
+- דיוק עובדתי מלא. אם אינך בטוח בעובדה, אל תשתמש בה.
+- שאלות שבודקות הבנה, יישום והסקת מסקנות, ולא רק זכירה. רמת קושי שמאתגרת את הגיל, בלי שאלות טריוויאליות.
+- ניסוח ברור, קצר ומותאם לגיל. בלי "כל התשובות נכונות" ובלי שלילה כפולה.
+- לכל שאלה הסבר של משפט או שניים שמלמד משהו, ולא רק חוזר על התשובה.
+
+פורמט התשובה: החזר אך ורק אובייקט JSON תקין, בתוך בלוק קוד, בלי שום טקסט לפניו או אחריו:
+{"title":"שם החידון","desc":"משפט פתיחה קצר ומזמין לתלמידים","questions":[ ... ]}
+
+כל שאלה היא אחת מהצורות האלה:
+${ty.map(t=>'- '+AIFMT[t]).join('\n')}
+
+חשוב: בתוך הטקסטים אל תשתמש במירכאות רגילות ("). לראשי תיבות כתוב גרשיים עבריים (״), למשל תנ״ך. אורך: שאלה עד 300 תווים, תשובה עד 120, הסבר עד 400.`;
+}
+function aiParse(txt){
+  let s=String(txt||'').replace(/[“”„]/g,'"').replace(/[‘’]/g,"'");
+  const fence=s.match(/```(?:json)?\s*([\s\S]*?)```/i);if(fence&&fence[1].includes('{'))s=fence[1];
+  const tryParse=t=>{try{return JSON.parse(t)}catch(e){try{return JSON.parse(t.replace(/,\s*([}\]])/g,'$1'))}catch(e2){return null}}};
+  const a=s.indexOf('{'),b=s.lastIndexOf('}'),qa=s.indexOf('['),qb=s.lastIndexOf(']');
+  const asObj=a>=0&&b>a?tryParse(s.slice(a,b+1)):null,asArr=qa>=0&&qb>qa?tryParse(s.slice(qa,qb+1)):null;
+  let o=asObj&&Array.isArray(asObj.questions)?asObj:Array.isArray(asArr)?{questions:asArr}:asObj;
+  if(!o||!Array.isArray(o.questions)||!o.questions.length)throw new Error('empty');
+  /* the AI lists the right answer first; shuffle so the stored order isn't always נ */
+  o.questions=o.questions.map(q=>{
+    if(q&&q.type==='mc'&&Array.isArray(q.answers)&&q.correct===undefined){
+      const ans=q.answers.slice(0,4),right=ans[0],sh=ans.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+      return {...q,answers:sh,correct:sh.indexOf(right)}}
+    if(q&&q.type==='tf'&&typeof q.truth==='string')return {...q,truth:/^(true|נכון|כן)$/i.test(q.truth.trim())};
+    return q});
+  return o;
+}
+const aiDlg=$('#dAi');
+$('#eAi').addEventListener('click',()=>{$('#aiErr').hidden=true;$('#aiPrompt').hidden=true;$('#aiShow').textContent='הצגת ההנחיה';aiDlg.showModal();$('#aiTopic').focus()});
+function aiNeedTopic(){if($('#aiTopic').value.trim())return false;toast('כתבו קודם את נושא החידון');$('#aiTopic').focus();return true}
+$('#aiCopy').addEventListener('click',async()=>{
+  if(aiNeedTopic())return;const p=aiPrompt(),ta=$('#aiPrompt');ta.value=p;let ok=false;
+  try{await navigator.clipboard.writeText(p);ok=true}catch(e){ta.hidden=false;ta.select();try{ok=document.execCommand('copy')}catch(e2){}}
+  toast(ok?'ההנחיה הועתקה. הדביקו אותה בצ\'אט עם ה-AI':'סמנו את ההנחיה והעתיקו ידנית');
+});
+$('#aiShow').addEventListener('click',()=>{if(aiNeedTopic())return;const ta=$('#aiPrompt');ta.value=aiPrompt();ta.hidden=!ta.hidden;$('#aiShow').textContent=ta.hidden?'הצגת ההנחיה':'הסתרת ההנחיה'});
+['aiTopic','aiGrade','aiN','aiNotes'].forEach(id=>$('#'+id).addEventListener('input',()=>{if(!$('#aiPrompt').hidden)$('#aiPrompt').value=aiPrompt()}));
+$('#aiTypes').addEventListener('change',()=>{if(!$('#aiPrompt').hidden)$('#aiPrompt').value=aiPrompt()});
+async function aiImport(replace){
+  const err=$('#aiErr');err.hidden=true;let got;
+  if(!$('#aiOut').value.trim()){err.textContent='הדביקו כאן את התשובה של ה-AI.';err.hidden=false;return}
+  try{got=norm(aiParse($('#aiOut').value))}catch(e){err.textContent='לא הצלחנו לקרוא את התשובה. ודאו שהעתקתם את כל התשובה, כולל הסוגריים המסולסלים בהתחלה ובסוף. אם זה לא עוזר, בקשו מה-AI: "החזר שוב רק את ה-JSON, תקין".';err.hidden=false;return}
+  if(replace){
+    if(draft.questions.some(q=>q.q.trim())&&!(await ask('להחליף את החידון הנוכחי?','השאלות שכבר בעורך יימחקו. אפשר לבחור במקום זה "הוספה לשאלות הקיימות".','החלפה')))return;
+    got.timer=draft.timer;got.shuffleQ=draft.shuffleQ;got.shuffleA=draft.shuffleA;draft=got;
+  }else{
+    const keep=draft.questions.filter(q=>q.q.trim());draft.questions=keep.concat(got.questions).slice(0,60);
+    if(!draft.title.trim())draft.title=got.title;if(!draft.desc.trim())draft.desc=got.desc;
+  }
+  save();aiDlg.close();$('#aiOut').value='';openEditor();
+  const bad=got.questions.filter(q=>problem(q)).length,n=got.questions.length;
+  toast(`${n===1?'נטענה שאלה אחת':'נטענו '+n+' שאלות'}.${bad?` ב-${bad} מהן חסר משהו, מסומן בעורך.`:''} עברו על כל שאלה ובדקו שהיא מדויקת.`);
+  const first=replace?qList.firstElementChild:qList.children[draft.questions.length-n];if(first)first.scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('#aiRep').addEventListener('click',()=>aiImport(true));
+$('#aiAdd').addEventListener('click',()=>aiImport(false));
+
+/* ---------- ROUTING ---------- */
+function goHome(){if(location.hash&&location.hash!=='#')location.hash='';else showHome()}
+function showHome(){
+  clearTimeout(timerId);show('home');
+  if(hadDraft||store.get('quiz-draft')){$('#hEdit').textContent='להמשך עריכת החידון שלי';$('#hNote').textContent='החידון שלכם שמור בדפדפן הזה. אפשר להמשיך לערוך ולשתף.'}
+}
+async function route(){
+  const h=location.hash.slice(1);
+  if(h.startsWith('play:')){
+    try{startPlay(norm(await unpack(h.slice(5))),{shared:true})}catch(e){toast('הקישור לחידון לא תקין או חסר');showHome()}
+  }else if(h.startsWith('edit:')){
+    try{
+      const q=norm(await unpack(h.slice(5)));
+      const cur=store.get('quiz-draft');
+      if(cur&&JSON.stringify(lean(norm(cur)))!==JSON.stringify(lean(q))&&!(await ask('לפתוח עותק לעריכה?','החידון ששותף איתכם יחליף את החידון שנמצא כעת בעורך שלכם. אפשר לשמור את הנוכחי כקובץ לפני כן.','פתיחת העותק'))){history.replaceState(null,'','#edit');openEditor();return}
+      draft=q;save();history.replaceState(null,'','#edit');openEditor();toast('עותק של החידון נפתח לעריכה');
+    }catch(e){toast('הקישור לעריכה לא תקין');showHome()}
+  }else if(h==='edit')openEditor();
+  else if(h==='demo')startPlay(norm(clone(SAMPLE)),{demo:true});
+  else showHome();
+}
+window.addEventListener('hashchange',route);
+route();
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</body>
+</html>
