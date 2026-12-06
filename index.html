@@ -61,13 +61,13 @@ main{position:relative;z-index:1}
 .step:nth-child(3) .lt{background:var(--gold);color:#3a2700}
 .step h3{font-size:22px;margin-bottom:6px}
 .step p{margin:0;color:var(--mut)}
-.logo{position:absolute;left:2%;bottom:6%;z-index:1;display:block;width:96px;height:96px;border-radius:50%;box-shadow:0 0 0 3px rgba(47,212,207,.35),0 0 32px rgba(47,212,207,.35)}
+.hero{position:relative}
+.logo{position:absolute;left:0;top:14px;z-index:1;display:block;width:78px;height:78px;border-radius:50%;box-shadow:0 0 0 3px rgba(47,212,207,.35),0 0 32px rgba(47,212,207,.35)}
 .fig{position:relative;width:min(88%,380px);margin:0 auto;padding:10px 0 30px}
 .teacher{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:50% 22%;border-radius:50%;border:4px solid rgba(245,201,92,.6);box-shadow:0 0 0 10px rgba(143,99,247,.16),0 0 70px rgba(47,212,207,.35),0 24px 60px rgba(0,0,0,.5)}
 .fl{position:absolute;animation:flt 4s ease-in-out infinite alternate}
 @keyframes flt{from{transform:translateY(0)}to{transform:translateY(-9px)}}
 .fig .dreidel{width:44%;max-height:none;right:-24%;bottom:-2%;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
-.fig .logo{left:4%;bottom:10%;top:auto;right:auto;width:22%;height:auto;aspect-ratio:1;border:3px solid #0d1540}
 .comm{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;margin-bottom:44px}
 .comm h2{font-size:clamp(24px,3vw,30px);color:var(--gold);margin:0 0 4px}
 .comm>p{margin:0 0 16px;color:var(--mut)}
@@ -242,8 +242,8 @@ dialog.big #qr img{width:min(calc(100vh - 190px),82vw);height:auto;image-renderi
 @media(max-width:760px){
 .hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "p" "a";text-align:center;padding-top:28px}
 .hero .sub{margin-inline:auto}
-.fig .logo{width:24%}
 .fig{width:min(70%,270px);padding:8px 0 20px}
+.logo{width:46px;height:46px;top:8px}
 .hero .a{justify-content:center;margin-top:8px}
 .hero .p{margin-top:8px}
 .steps{grid-template-columns:minmax(0,1fr)}
@@ -261,6 +261,7 @@ dialog.big #qr img{width:min(calc(100vh - 190px),82vw);height:auto;image-renderi
 <section class="view" id="v-home">
   <div class="wrap">
     <div class="hero">
+      <img class="logo" src="logo.webp" alt="הוראה חכמה בעידן ה-AI" width="96" height="96">
       <div class="t">
         <h1>אפליקציה ליצירת חידונים<span>בכל נושא לימודי</span></h1>
         <p class="sub">כל מורה יכול ליצור חידון לתחום הדעת שלו, לבד או בעזרת AI, ולשלוח לתלמידים בקישור אחד. בלי הרשמה ובלי שרת.</p>
@@ -268,7 +269,6 @@ dialog.big #qr img{width:min(calc(100vh - 190px),82vw);height:auto;image-renderi
       <div class="p">
        <div class="fig">
         <img class="teacher" src="teacher.webp" alt="דפנה, הדמות הווירטואלית של הקהילה, מקלידה ליד המחשב בכיתה" width="726" height="907">
-        <img class="logo" src="logo.webp" alt="הוראה חכמה בעידן ה-AI" width="96" height="96">
         <svg class="fl dreidel" viewBox="0 0 240 300" role="img" aria-label="סביבון בצבעי טורקיז וסגול">
           <defs>
             <linearGradient id="gF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ff3ee"/><stop offset="1" stop-color="#139a9d"/></linearGradient>
